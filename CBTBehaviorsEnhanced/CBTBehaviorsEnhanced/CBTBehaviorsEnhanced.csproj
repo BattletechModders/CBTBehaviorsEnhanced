@@ -28,8 +28,8 @@
 		<AssemblyTitle>CBTBehaviorsEnhanced</AssemblyTitle>
 		<Product>CBTBehaviorsEnhanced</Product>
 		<Copyright>Copyright © 2023</Copyright>
-		<AssemblyVersion>2.4.4</AssemblyVersion>
-		<FileVersion>2.4.4</FileVersion>
+		<AssemblyVersion>2.5.1</AssemblyVersion>
+		<FileVersion>2.5.1</FileVersion>
 		<LangVersion>11</LangVersion>
 	</PropertyGroup>
 

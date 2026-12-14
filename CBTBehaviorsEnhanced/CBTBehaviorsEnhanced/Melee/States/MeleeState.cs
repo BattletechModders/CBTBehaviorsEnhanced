@@ -291,7 +291,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             }
             CustomMech attackerCU = attacker as CustomMech;
             CustomMech targetCU = targetActor as CustomMech;
-            if ((attackerCU != null) && (target != null)) {
+            if ((attackerCU != null) && (targetCU != null)) {
                 Mod.MeleeLog.Info?.Write($" - both attacker and target is custom units. Behavior is extended");
                 return GetValidMeleeHeightsCU(attackerCU, attackPosition, targetCU);
             }

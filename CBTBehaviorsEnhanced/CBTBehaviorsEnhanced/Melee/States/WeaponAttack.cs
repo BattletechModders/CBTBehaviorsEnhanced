@@ -113,6 +113,12 @@ namespace CBTBehaviorsEnhanced.MeleeStates
                 return false;
             }
 
+            if (target.UnaffectedPathing())
+            {
+                Mod.MeleeLog.Info?.Write($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee target!");
+                return false;
+            }
+
             // Check animations
             if (target.IsQuadMech() && !validAnimations.Contains(MeleeAttackType.Tackle))
             {
@@ -128,12 +134,6 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             else if (!validAnimations.Contains(MeleeAttackType.Punch) && !(validAnimations.Contains(MeleeAttackType.Tackle)))
             {
                 Mod.MeleeLog.Info?.Write("Animations do not include a punch or tackle, cannot use biped physical weapon.");
-                return false;
-            }
-
-            if (target.UnaffectedPathing())
-            {
-                Mod.MeleeLog.Info?.Write($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
                 return false;
             }
 

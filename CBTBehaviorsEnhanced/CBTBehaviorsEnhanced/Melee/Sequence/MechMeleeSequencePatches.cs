@@ -112,7 +112,7 @@ namespace CBTBehaviorsEnhanced.Melee
             }
 
             Mod.MeleeLog.Info?.Write($"MeleeSequence added for " +
-                $"attacker: {__instance.OwningMech.DistinctId()} from pos: {__instance.DesiredMeleePosition}" +
+                $"attacker: {__instance.OwningMech.DistinctId()} from pos: {__instance.DesiredMeleePosition} " +
                 $"against target: {__instance.MeleeTarget.DistinctId()} at pos: {__instance.MeleeTarget.CurrentPosition}");
 
         }

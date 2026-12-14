@@ -20,6 +20,7 @@ namespace CBTBehaviorsEnhanced.Melee
         private static string TARGET_GUID = string.Empty;
         private static Vector3 ATTACKER_POSITION = Vector3.zero;
         private static Vector3 TARGET_POSITION = Vector3.zero;
+
         private static void SaveSituation(Pathing pathing, AbstractActor target)
         {
             ATTACKER_GUID = pathing.OwningActor.GUID;
@@ -27,6 +28,7 @@ namespace CBTBehaviorsEnhanced.Melee
             ATTACKER_POSITION = pathing.OwningActor.CurrentPosition;
             TARGET_POSITION = target.CurrentPosition;
         }
+
         private static bool IsSameSituation(Pathing pathing, AbstractActor target)
         {
             if (ATTACKER_GUID != pathing.OwningActor.GUID) { return false; }
@@ -35,6 +37,8 @@ namespace CBTBehaviorsEnhanced.Melee
             if (TARGET_POSITION != target.CurrentPosition) { return false; }
             return true;
         }
+
+        [HarmonyPrefix]
         static void Prefix(ref bool __runOriginal, Pathing __instance, AbstractActor target, ref List<PathNode> __result)
         {
             if (!__runOriginal) return;
