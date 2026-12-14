@@ -10,26 +10,22 @@ namespace CBTBehaviorsEnhanced
     public class ModConfig
     {
 
-        public bool Debug = false;
-        public bool Trace = false;
-
         // Movement - should be a +3 per BT Manual pg. 28
         public int ToHitSelfJumped = 3;
 
-        public DevOpts Developer = new DevOpts();
-        public FeatureList Features = new FeatureList();
-        public CustomCategoryOpts CustomCategories = new CustomCategoryOpts();
-        public HeatOptions Heat = new HeatOptions();
-        public MeleeOptions Melee = new MeleeOptions();
-        public MoveOptions Move = new MoveOptions();
-        public PilotingOptions Piloting = new PilotingOptions();
-        public SkillCheckOptions SkillChecks = new SkillCheckOptions();
-        public BiomeBreachOptions Breaches = new BiomeBreachOptions();
+        public FeatureList Features = new();
+        public DevOpts Developer = new();
+        public CustomCategoryOpts CustomCategories = new();
+        public HeatOptions Heat = new();
+        public MeleeOptions Melee = new();
+        public MoveOptions Move = new();
+        public PilotingOptions Piloting = new();
+        public SkillCheckOptions SkillChecks = new();
+        public BiomeBreachOptions Breaches = new();
 
         public void LogConfig()
         {
             Mod.Log.Info?.Log("=== MOD CONFIG BEGIN ===");
-            Mod.Log.Info?.Log($"  Debug: {this.Debug} Trace: {this.Trace}");
             Mod.Log.Info?.Log($"  FEATURES => BiomeBreaches: {this.Features.BiomeBreaches}  " +
                 $"PermanentEvasion: {this.Features.PermanentEvasion}  " +
                 $"StartupChecks: {this.Features.StartupChecks}");
@@ -307,28 +303,28 @@ namespace CBTBehaviorsEnhanced
     {
         public bool EnableHeatMovementMods = true;
         // 5:-1, 10:-2, 15:-3, 20:-4, 25:-5, 31:-6, 37:-7, 43:-8, 49:-9
-        public SortedDictionary<int, int> Movement = new SortedDictionary<int, int>();
+        public SortedDictionary<int, int> Movement = [];
 
         // 8:-1, 13:-2, 17:-3, 24:-4, 33:-5, 41:-6, 48:-7
-        public SortedDictionary<int, int> Firing = new SortedDictionary<int, int>();
+        public SortedDictionary<int, int> Firing = [];
 
         // 14:4+, 18:6+, 22:8+, 26:10+, 30:12+, 34:14+, 38:16+, 42:18+, 46:20+, 50:INFINITY
         // If shutdown, needing piloting skill roll or fall over; roll has a +3 modifier
-        public SortedDictionary<int, float> Shutdown = new SortedDictionary<int, float>();
+        public SortedDictionary<int, float> Shutdown = [];
 
         // 19:4+, 23:6+, 28:8+, 35:10+, 40:12+, 45:INFINITY
         // Explosion should impact most damaging ammo first
         // Inferno weapons require a 2nd roll in addition to the first 
         // Any ammo explosion automatically causes 2 points of pilot damage and forces a conciousness roll
-        public SortedDictionary<int, float> Explosion = new SortedDictionary<int, float>();
+        public SortedDictionary<int, float> Explosion = [];
 
         // 32:8+, 39:10+, 47:12+
         // If life support damaged, can't be avoided and is in addition to normal damage
-        public SortedDictionary<int, float> PilotInjury = new SortedDictionary<int, float>();
+        public SortedDictionary<int, float> PilotInjury = [];
 
         // 36:8+, 44:10+
         // If roll fails, roll a hit location on the front column of mech critical hit table and apply single critical hit to location
-        public SortedDictionary<int, float> SystemFailures = new SortedDictionary<int, float>();
+        public SortedDictionary<int, float> SystemFailures = [];
 
         // 1:0.05, 2:0.1, 3:0.15, 4:0.2, 5:0.25, 6:0.3, 7:0.35, 8:0.4, 9:0.45, 10:0.5
         public int ShowLowOverheatAnim = 42; // When to show as steaming
@@ -528,13 +524,13 @@ namespace CBTBehaviorsEnhanced
         // Should melee always be disabled for vehicles (even fake ones)
         public bool DisableMeleeForVehicles = false;
 
-        public AIMeleeOpts AI = new AIMeleeOpts();
-        public ChargeMeleeOpts Charge = new ChargeMeleeOpts();
-        public DFAMeleeOpts DFA = new DFAMeleeOpts();
-        public KickMeleeOps Kick = new KickMeleeOps();
-        public PhysicalWeaponMeleeOps PhysicalWeapon = new PhysicalWeaponMeleeOps();
-        public PunchMeleeOps Punch = new PunchMeleeOps();
-        public TurretOpts Turrets = new TurretOpts();
+        public AIMeleeOpts AI = new();
+        public ChargeMeleeOpts Charge = new();
+        public DFAMeleeOpts DFA = new();
+        public KickMeleeOps Kick = new();
+        public PhysicalWeaponMeleeOps PhysicalWeapon = new();
+        public PunchMeleeOps Punch = new();
+        public TurretOpts Turrets = new();
     }
 
     // 4+ => 91.66%, 6+ => 72.22%, 8+ => 41.67%, 10+ => 16.67%, 12+ => 2.78%

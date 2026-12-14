@@ -34,7 +34,7 @@ namespace CBTBehaviorsEnhanced
 
         public static readonly Random Random = new();
 
-        public static void Init(string modDirectory, string settingsJSON)
+        public static void Init(string modDirectory)
         {
             ModDir = modDirectory;
             Log.Debug?.Log($"ModDir is:{modDirectory}");
@@ -98,13 +98,13 @@ namespace CBTBehaviorsEnhanced
                 if (name.Equals("IRBTModUtils", StringComparison.InvariantCultureIgnoreCase))
                 {
                     Mod.Log.Info?.Log($"Initializing IRBTModUtils movement feature modifiers.");
-                    List<IRBTModUtilMoveModifier> moveMods = new List<IRBTModUtilMoveModifier>()
-                    {
+                    List<IRBTModUtilMoveModifier> moveMods =
+                    [
                         new TTReset_MoveModifier(),
                         new CBTBE_RunMultiMod_MoveModifier(),
                         new Heat_MoveModifier(),
                         new Legged_MoveModifier()
-                    };
+                    ];
                     foreach (IRBTModUtilMoveModifier moveMod in moveMods)
                     {
                         IRBTModUtils.Feature.MovementFeature.RegisterMoveDistanceModifier(moveMod.Name, moveMod.Priority, moveMod.WalkMod, moveMod.RunMod);
@@ -114,12 +114,12 @@ namespace CBTBehaviorsEnhanced
                 if (name.Equals("CleverGirl"))
                 {
                     Mod.Log.Info?.Log($"Initializing CleverGirl extensions");
-                    List<CustomInfluenceMapPositionFactor> customPositionFactors = new List<CustomInfluenceMapPositionFactor>()
-                    {
+                    List<CustomInfluenceMapPositionFactor> customPositionFactors =
+                    [
                         new PreferAvoidMeleeWhenOutTonned(),
                         new PreferStationaryWithMeleeWeapon()
 
-                    };
+                    ];
                     CustomFactors.Register("CBTBE", customPositionFactors);
                     // no ally factors to register
                     // no hostile factors to register
