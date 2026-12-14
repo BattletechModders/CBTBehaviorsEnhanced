@@ -95,7 +95,7 @@ namespace CBTBehaviorsEnhanced.Helper
         //public static float GetUnitTonnage(this AbstractActor actor)
         //{
 
-        //    Mod.Log.Debug?.Write($"Calculating unit tonnage for actor: {actor.DistinctId()}");
+        //    Mod.Log.Debug?.Log($"Calculating unit tonnage for actor: {actor.DistinctId()}");
         //    float tonnage;
         //    if (actor is Turret)
         //    {
@@ -103,51 +103,51 @@ namespace CBTBehaviorsEnhanced.Helper
         //        if (actorTags != null && actorTags.Contains("unit_light"))
         //        {
         //            tonnage = Mod.Config.Turret.LightTonnage;
-        //            Mod.Log.Debug?.Write($" -- unit is a unit_light turret, using tonnage: {tonnage}");
+        //            Mod.Log.Debug?.Log($" -- unit is a unit_light turret, using tonnage: {tonnage}");
         //        }
         //        else if (actorTags != null && actorTags.Contains("unit_medium"))
         //        {
         //            tonnage = Mod.Config.Turret.MediumTonnage;
-        //            Mod.Log.Debug?.Write($" -- unit is unit_medium turret, using tonnage: {tonnage}");
+        //            Mod.Log.Debug?.Log($" -- unit is unit_medium turret, using tonnage: {tonnage}");
         //        }
         //        else if (actorTags != null && actorTags.Contains("unit_heavy"))
         //        {
         //            tonnage = Mod.Config.Turret.HeavyTonnage;
-        //            Mod.Log.Debug?.Write($" -- unit is a unit_heavy turret, using tonnage: {tonnage}");
+        //            Mod.Log.Debug?.Log($" -- unit is a unit_heavy turret, using tonnage: {tonnage}");
         //        }
         //        else
         //        {
         //            tonnage = Mod.Config.Turret.DefaultTonnage;
-        //            Mod.Log.Debug?.Write($" -- unit is tagless turret, using tonnage: {tonnage}");
+        //            Mod.Log.Debug?.Log($" -- unit is tagless turret, using tonnage: {tonnage}");
         //        }
         //    }
         //    else if (actor is Vehicle vehicle)
         //    {
         //        tonnage = vehicle.tonnage;
-        //        Mod.Log.Debug?.Write($" -- unit is a vehicle, using tonnage: {tonnage}");
+        //        Mod.Log.Debug?.Log($" -- unit is a vehicle, using tonnage: {tonnage}");
         //    }
         //    else if (actor is Mech mech)
         //    {
         //        if (mech.FakeVehicle())
         //        {
         //            tonnage = mech.tonnage;
-        //            Mod.Log.Debug?.Write($" -- unit is a fake vehicle, using tonnage: {tonnage}");
+        //            Mod.Log.Debug?.Log($" -- unit is a fake vehicle, using tonnage: {tonnage}");
         //        }
         //        else if (mech.NavalUnit())
         //        {
         //            tonnage = mech.tonnage;
-        //            Mod.Log.Debug?.Write($" -- unit is a naval unit, using tonnage: {tonnage}");
+        //            Mod.Log.Debug?.Log($" -- unit is a naval unit, using tonnage: {tonnage}");
         //        }
         //        else if (mech.TrooperSquad())
         //        {
         //            TrooperSquad squad = mech as TrooperSquad;
         //            tonnage = (float)Math.Ceiling(squad.tonnage / squad.info.SquadInfo.Troopers);
-        //            Mod.Log.Debug?.Write($" -- unit is a trooper squad, using tonnage: {tonnage}");
+        //            Mod.Log.Debug?.Log($" -- unit is a trooper squad, using tonnage: {tonnage}");
         //        }
         //        else
         //        {
         //            tonnage = mech.tonnage;
-        //            Mod.Log.Debug?.Write($" -- unit is a mech, using tonnage: {tonnage}");
+        //            Mod.Log.Debug?.Log($" -- unit is a mech, using tonnage: {tonnage}");
         //        }
 
         //    }
@@ -155,7 +155,7 @@ namespace CBTBehaviorsEnhanced.Helper
         //    {
         //        UnitCfg unitConfig = actor.GetUnitConfig();
         //        tonnage = unitConfig.DefaultTonnage;
-        //        Mod.Log.Debug?.Write($" -- unit tonnage is unknown, using tonnage: {tonnage}");
+        //        Mod.Log.Debug?.Log($" -- unit tonnage is unknown, using tonnage: {tonnage}");
         //    }
 
         //    return tonnage;
@@ -166,7 +166,7 @@ namespace CBTBehaviorsEnhanced.Helper
 
         //    if (mechDef == null || mechDef.Chassis == null) return 0;
 
-        //    Mod.Log.Debug?.Write($"Calculating unit tonnage for mechDef: {mechDef.Name}");
+        //    Mod.Log.Debug?.Log($"Calculating unit tonnage for mechDef: {mechDef.Name}");
         //    float tonnage;
 
         //    UnitCustomInfo customInfo = mechDef.GetCustomInfo();
@@ -194,7 +194,7 @@ namespace CBTBehaviorsEnhanced.Helper
             {
                 // Ask RolePlayer for the variable
                 //getBehaviourVariable(AbstractActor actor, BehaviorVariableName name)
-                Mod.Log.Trace?.Write($"Pulling BehaviorVariableValue from RolePlayer for unit: {bTree.unit.DistinctId()}.");
+                Mod.Log.Trace?.Log($"Pulling BehaviorVariableValue from RolePlayer for unit: {bTree.unit.DistinctId()}.");
                 bhVarVal = (BehaviorVariableValue)ModState.RolePlayerGetBehaviorVar.Invoke(ModState.RolePlayerBehaviorVarManager, new object[] { bTree.unit, name });
             }
 
@@ -202,11 +202,11 @@ namespace CBTBehaviorsEnhanced.Helper
             {
                 // RolePlayer does not return the vanilla value if there's no configuration for the actor. We need to check that we're null here to trap that edge case.
                 // Also, if RolePlayer isn't configured we need to read the value. 
-                Mod.Log.Trace?.Write($"Pulling BehaviorVariableValue from Vanilla for unit: {bTree.unit.DistinctId()}.");
+                Mod.Log.Trace?.Log($"Pulling BehaviorVariableValue from Vanilla for unit: {bTree.unit.DistinctId()}.");
                 bhVarVal = GetBehaviorVariableValueDirectly(bTree, name);
             }
 
-            Mod.Log.Trace?.Write($"  Value is: {bhVarVal}");
+            Mod.Log.Trace?.Log($"  Value is: {bhVarVal}");
             return bhVarVal;
 
         }

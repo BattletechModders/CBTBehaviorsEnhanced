@@ -43,7 +43,7 @@ namespace CBTBehaviorsEnhanced.Melee
         {
             if (!__runOriginal) return;
 
-            if(IsSameSituation(__instance, target) == false) Mod.MeleeLog.Debug?.Write($"Building melee pathing from attacker: {CombatantUtils.Label(__instance.OwningActor)} at pos: {__instance.OwningActor.CurrentPosition} rot: {__instance.OwningActor.CurrentRotation} " +
+            if(IsSameSituation(__instance, target) == false) Mod.MeleeLog.Debug?.Log($"Building melee pathing from attacker: {CombatantUtils.Label(__instance.OwningActor)} at pos: {__instance.OwningActor.CurrentPosition} rot: {__instance.OwningActor.CurrentRotation} " +
                 $"to target: {CombatantUtils.Label(target)} at pos: {target.CurrentPosition} rot: {target.CurrentRotation}");
 
             // If the target isn't visible, prevent building any path to them.
@@ -58,7 +58,7 @@ namespace CBTBehaviorsEnhanced.Melee
             // If the target ignores pathing (it's a VTOL or similar), prevent building any pathing to them
             if (target != null && target.UnaffectedPathing())
             {
-                if (IsSameSituation(__instance, target) == false) Mod.Log.Info?.Write($"Target: {target.DistinctId()} is unaffected by pathing - cannot be meleed!");
+                if (IsSameSituation(__instance, target) == false) Mod.Log.Info?.Log($"Target: {target.DistinctId()} is unaffected by pathing - cannot be meleed!");
                 __result = new List<PathNode>();
                 __runOriginal = false; SaveSituation(__instance, target);
                 return;
@@ -71,7 +71,7 @@ namespace CBTBehaviorsEnhanced.Melee
             PathNodeGrid meleeGrid = sprintingGrid;
             if (__instance.OwningActor.MaxWalkDistance > __instance.OwningActor.MaxSprintDistance)
             {
-                if (IsSameSituation(__instance, target) == false) Mod.MeleeLog.Info?.Write($"Using walkingGrid to find all possible nodes");
+                if (IsSameSituation(__instance, target) == false) Mod.MeleeLog.Info?.Log($"Using walkingGrid to find all possible nodes");
                 meleeGrid = walkingGrid;
             }
 
@@ -89,7 +89,7 @@ namespace CBTBehaviorsEnhanced.Melee
                     pathNodesForPoints.RemoveAt(i);
                 }
             }
-            if (IsSameSituation(__instance, target) == false) Mod.MeleeLog.Debug?.Write($"  found {pathNodesForPoints.Count} nodes that are not blocked and within height");
+            if (IsSameSituation(__instance, target) == false) Mod.MeleeLog.Debug?.Log($"  found {pathNodesForPoints.Count} nodes that are not blocked and within height");
 
             if (pathNodesForPoints.Count > 1)
             {
@@ -140,19 +140,19 @@ namespace CBTBehaviorsEnhanced.Melee
         {
             if (moveType == MoveType.Melee)
             {
-                Mod.MeleeLog.Trace?.Write($"{__instance.OwningActor.DistinctId()} has " +
+                Mod.MeleeLog.Trace?.Log($"{__instance.OwningActor.DistinctId()} has " +
                     $"maxWalkDistance: {__instance.OwningActor.MaxWalkDistance}  " +
                     $"maxSprintDistance: {__instance.OwningActor.MaxSprintDistance} ");
 
                 if (__instance.OwningActor.MaxSprintDistance > __instance.OwningActor.MaxWalkDistance)
                 {
-                    Mod.MeleeLog.Trace?.Write($"Setting meleeGrid to SprintingGrid");
+                    Mod.MeleeLog.Trace?.Log($"Setting meleeGrid to SprintingGrid");
 
                     __result = __instance.SprintingGrid;
                 }
                 else
                 {
-                    Mod.MeleeLog.Trace?.Write($"Setting meleeGrid to meleeGrid");
+                    Mod.MeleeLog.Trace?.Log($"Setting meleeGrid to meleeGrid");
                 }
             }
         }
@@ -182,7 +182,7 @@ namespace CBTBehaviorsEnhanced.Melee
                     PathNodeGrid pathNodeGrid = __instance.OwningActor.MaxSprintDistance > __instance.OwningActor.MaxWalkDistance ?
                         __instance.SprintingGrid : __instance.MeleeGrid;
 
-                    Mod.MeleeLog.Trace?.Write($"{__instance.OwningActor.DistinctId()} has " +
+                    Mod.MeleeLog.Trace?.Log($"{__instance.OwningActor.DistinctId()} has " +
                         $"maxWalkDistance: {__instance.OwningActor.MaxWalkDistance}  " +
                         $"maxSprintDistance: {__instance.OwningActor.MaxSprintDistance} ");
 
@@ -193,12 +193,12 @@ namespace CBTBehaviorsEnhanced.Melee
                 }
                 else
                 {
-                    Mod.MeleeLog.Info?.Write($"{__instance.OwningActor.DistinctId()} attempted to melee a target that could not be pathed to!");
+                    Mod.MeleeLog.Info?.Log($"{__instance.OwningActor.DistinctId()} attempted to melee a target that could not be pathed to!");
                 }
             }
             else
             {
-                Mod.MeleeLog.Warn?.Write($"{__instance.OwningActor.DistinctId()} is attemping to melee a building. WTF?");
+                Mod.MeleeLog.Warning?.Log($"{__instance.OwningActor.DistinctId()} is attemping to melee a building. WTF?");
             }
             __instance.LockPosition();
 
@@ -218,10 +218,10 @@ namespace CBTBehaviorsEnhanced.Melee
             {
                 if (__instance.ResultDestination == null || __instance.CurrentPath == null || __instance.OwningActor == null || __instance.CurrentGrid == null)
                 {
-                    Mod.Log.Warn?.Write($"UpdateMeleePath diagnostics failed - CU patch may NRE shortly!");
-                    Mod.Log.Warn?.Write($"  -- OwningActor != null? {(__instance.OwningActor != null)}  owningActor: {__instance.OwningActor.DistinctId()}");
-                    Mod.Log.Warn?.Write($"  -- CurrentGrid != null? {(__instance.CurrentGrid != null)}  ResultDestination != null? {(__instance.ResultDestination != null)}");
-                    Mod.Log.Warn?.Write($"  -- CurrentPath != null? {(__instance.CurrentPath != null)}");
+                    Mod.Log.Warning?.Log("UpdateMeleePath diagnostics failed - CU patch may NRE shortly!");
+                    Mod.Log.Warning?.Log($"  -- OwningActor != null? {(__instance.OwningActor != null)}  owningActor: {__instance.OwningActor.DistinctId()}");
+                    Mod.Log.Warning?.Log($"  -- CurrentGrid != null? {(__instance.CurrentGrid != null)}  ResultDestination != null? {(__instance.ResultDestination != null)}");
+                    Mod.Log.Warning?.Log($"  -- CurrentPath != null? {(__instance.CurrentPath != null)}");
                 }
 
                 if (__instance.CurrentPath != null)
@@ -230,8 +230,8 @@ namespace CBTBehaviorsEnhanced.Melee
                     {
                         if (node.Position == null)
                         {
-                            Mod.Log.Warn?.Write($"Found a path node with no position! This should not happen!");
-                            Mod.Log.Warn?.Write($"  -- nodeIndex: {node.Index}  occupyingActor: {node.OccupyingActor}");
+                            Mod.Log.Warning?.Log("Found a path node with no position! This should not happen!");
+                            Mod.Log.Warning?.Log($"  -- nodeIndex: {node.Index}  occupyingActor: {node.OccupyingActor}");
                         }
 
                     }
@@ -240,10 +240,10 @@ namespace CBTBehaviorsEnhanced.Melee
             }
             catch (Exception e)
             {
-                Mod.Log.Warn?.Write(e, $"UpdateMeleePath diagnostics failed - CU patch may NRE shortly!");
-                Mod.Log.Warn?.Write(e, $"  -- OwningActor != null? {(__instance.OwningActor != null)}  owningActor: {__instance.OwningActor.DistinctId()}");
-                Mod.Log.Warn?.Write(e, $"  -- CurrentGrid != null? {(__instance.CurrentGrid != null)}  ResultDestination != null? {(__instance.ResultDestination != null)}");
-                Mod.Log.Warn?.Write(e, $"  -- CurrentPath != null? {(__instance.CurrentPath != null)}");
+                Mod.Log.Warning?.Log("UpdateMeleePath diagnostics failed - CU patch may NRE shortly!", e);
+                Mod.Log.Warning?.Log($"  -- OwningActor != null? {(__instance.OwningActor != null)}  owningActor: {__instance.OwningActor.DistinctId()}");
+                Mod.Log.Warning?.Log($"  -- CurrentGrid != null? {(__instance.CurrentGrid != null)}  ResultDestination != null? {(__instance.ResultDestination != null)}");
+                Mod.Log.Warning?.Log($"  -- CurrentPath != null? {(__instance.CurrentPath != null)}");
             }
         }
     }

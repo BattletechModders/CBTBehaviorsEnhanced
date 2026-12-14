@@ -3,7 +3,6 @@ using CBTBehaviorsEnhanced.Patches;
 using System;
 using System.Reflection;
 using UnityEngine;
-using static MonoMod.Cil.RuntimeILReferenceBag.FastDelegateInvokers;
 
 namespace CBTBETests
 {

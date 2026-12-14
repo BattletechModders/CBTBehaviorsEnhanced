@@ -42,17 +42,17 @@ namespace CBTBehaviorsEnhanced
         public ActorMeleeCondition(AbstractActor actor)
         {
             this.actor = actor;
-            Mod.MeleeLog.Info?.Write($"Calculating melee condition for actor: {actor.DistinctId()}");
+            Mod.MeleeLog.Info?.Log($"Calculating melee condition for actor: {actor.DistinctId()}");
 
             if (Mod.Config.Developer.ForceInvalidateAllMeleeAttacks)
             {
-                Mod.MeleeLog.Info?.Write(" -- melee invalidated by developer flag.");
+                Mod.MeleeLog.Info?.Log(" -- melee invalidated by developer flag.");
                 canMelee = false;
                 return;
             }
             else if (actor.IsDead || actor.IsFlaggedForDeath)
             {
-                Mod.MeleeLog.Info?.Write(" -- Cannot melee when dead");
+                Mod.MeleeLog.Info?.Log(" -- Cannot melee when dead");
                 canMelee = false;
                 return;
             }
@@ -60,7 +60,7 @@ namespace CBTBehaviorsEnhanced
             // If we're in non-interleaved, prevent combat
             if (!actor.Combat.TurnDirector.IsInterleaved)
             {
-                Mod.MeleeLog.Info?.Write(" -- Cannot melee in non-interleaved mode");
+                Mod.MeleeLog.Info?.Log(" -- Cannot melee in non-interleaved mode");
                 canMelee = false;
                 return;
             }
@@ -70,7 +70,7 @@ namespace CBTBehaviorsEnhanced
             {
                 if (Mod.Config.Melee.DisableMeleeForVehicles)
                 {
-                    Mod.MeleeLog.Info?.Write(" -- melee for vehicles disabled by configuration");
+                    Mod.MeleeLog.Info?.Log(" -- melee for vehicles disabled by configuration");
                     canMelee = false;
                     return;
                 }
@@ -79,14 +79,14 @@ namespace CBTBehaviorsEnhanced
                 UnitCustomInfo customInfo = fakeMech?.GetCustomInfo();
                 if (customInfo != null && customInfo.FlyingHeight > 2f)
                 {
-                    Mod.MeleeLog.Info?.Write(" -- actor is vehicle or naval with flying height > 2.0, cannot melee");
+                    Mod.MeleeLog.Info?.Log(" -- actor is vehicle or naval with flying height > 2.0, cannot melee");
                     canMelee = false;
                     return;
                 }
 
                 if (actor.MaxSpeed > 0f)
                 {
-                    Mod.MeleeLog.Info?.Write(" -- actor is vehicle or naval with movement, can charge");
+                    Mod.MeleeLog.Info?.Log(" -- actor is vehicle or naval with movement, can charge");
                     canMelee = true;
                 }
                 return;
@@ -99,13 +99,13 @@ namespace CBTBehaviorsEnhanced
                 // Check that unit has a physical attack
                 if (punchIsPhysicalWeapon)
                 {
-                    Mod.MeleeLog.Info?.Write(" -- actor is trooper with physical weapon");
+                    Mod.MeleeLog.Info?.Log(" -- actor is trooper with physical weapon");
                     hasPhysicalAttack = true;
                     canMelee = true;
                 }
                 else
                 {
-                    Mod.MeleeLog.Warn?.Write(" -- actor is trooper but has no physical weapon, disabling melee!");
+                    Mod.MeleeLog.Warning?.Log(" -- actor is trooper but has no physical weapon, disabling melee!");
                     canMelee = false;
                 }
                 return;
@@ -116,7 +116,7 @@ namespace CBTBehaviorsEnhanced
             {
                 if (mech.IsOrWillBeProne || mech.StoodUpThisRound || mech.IsFlaggedForKnockdown)
                 {
-                    Mod.MeleeLog.Info?.Write(" -- cannot melee when you stand up or are being knocked down");
+                    Mod.MeleeLog.Info?.Log(" -- cannot melee when you stand up or are being knocked down");
                     canMelee = false;
                     return;
                 }
@@ -126,17 +126,17 @@ namespace CBTBehaviorsEnhanced
                     Statistic nonBipedPhysicalAttack = mech.StatCollection.GetStatistic(ModStats.PhysicalWeaponNonBiped);
                     if (nonBipedPhysicalAttack.Value<bool>())
                     {
-                        Mod.MeleeLog.Info?.Write(" -- unit is quad with physical weapon");
+                        Mod.MeleeLog.Info?.Log(" -- unit is quad with physical weapon");
                         hasPhysicalAttack = true;
                     }
                     else
                     {
-                        Mod.MeleeLog.Info?.Write(" -- unit is quad but does not have nonbiped weapon, skipping");
+                        Mod.MeleeLog.Info?.Log(" -- unit is quad but does not have nonbiped weapon, skipping");
                     }
                 }
                 else
                 {
-                    Mod.MeleeLog.Info?.Write(" -- unit is not a quad mech");
+                    Mod.MeleeLog.Info?.Log(" -- unit is not a quad mech");
                 }
 
                 if (ModState.MEIsLoaded)
@@ -179,16 +179,16 @@ namespace CBTBehaviorsEnhanced
                 // Check that unit has a physical attack
                 if (punchIsPhysicalWeapon)
                 {
-                    Mod.MeleeLog.Info?.Write(" -- unit has physical weapon");
+                    Mod.MeleeLog.Info?.Log(" -- unit has physical weapon");
                     hasPhysicalAttack = true;
                 }
 
-                Mod.MeleeLog.Info?.Write(" -- unit can melee");
+                Mod.MeleeLog.Info?.Log(" -- unit can melee");
                 canMelee = true;
             }
             else
             {
-                Mod.MeleeLog.Warn?.Write($"  - actor is not a vehicle, naval, trooper, or mech, WTF? Marking is as no melee");
+                Mod.MeleeLog.Warning?.Log($"  - actor is not a vehicle, naval, trooper, or mech, WTF? Marking is as no melee");
             }
 
         }
@@ -299,7 +299,7 @@ namespace CBTBehaviorsEnhanced
             Statistic ignoreActuatorsStat = mech.StatCollection.GetStatistic(ModStats.PhysicalWeaponIgnoreActuators);
             if (ignoreActuatorsStat != null && ignoreActuatorsStat.Value<bool>())
             {
-                Mod.MeleeLog.Debug?.Write($"Actor has ignoreActuators set, allowing use of physical attack");
+                Mod.MeleeLog.Debug?.Log($"Actor has ignoreActuators set, allowing use of physical attack");
                 return true;
             }
 
@@ -308,7 +308,7 @@ namespace CBTBehaviorsEnhanced
             bool rightArmIsFunctional = rightShoulderIsFunctional && rightHandIsFunctional;
             if (!leftArmIsFunctional && !rightArmIsFunctional)
             {
-                Mod.MeleeLog.Debug?.Write($"Both left and right shoulder & hands are non-functional, cannot use physical attack.");
+                Mod.MeleeLog.Debug?.Log($"Both left and right shoulder & hands are non-functional, cannot use physical attack.");
                 return false;
             }
 
@@ -339,7 +339,7 @@ namespace CBTBehaviorsEnhanced
         // Private helper
         private void EvaluateLegComponent(MechComponent mc)
         {
-            Mod.MeleeLog.Info?.Write($"  - Actuator: {mc.Description.UIName} is functional: {mc.IsFunctional}");
+            Mod.MeleeLog.Info?.Log($"  - Actuator: {mc.Description.UIName} is functional: {mc.IsFunctional}");
 
             foreach (string categoryId in Mod.Config.CustomCategories.HipActuatorCategoryId)
             {
@@ -387,7 +387,7 @@ namespace CBTBehaviorsEnhanced
 
         private void EvaluateArmComponent(MechComponent mc)
         {
-            Mod.MeleeLog.Debug?.Write($"  - Actuator: {mc.Description.UIName} is functional: {mc.IsFunctional}");
+            Mod.MeleeLog.Debug?.Log($"  - Actuator: {mc.Description.UIName} is functional: {mc.IsFunctional}");
 
             foreach (string categoryId in Mod.Config.CustomCategories.ShoulderActuatorCategoryId)
             {

@@ -11,7 +11,7 @@ namespace CBTBehaviorsEnhanced.CAC
             // Invalidate the melee state of the target, to force it to be recalculated
             if (target is AbstractActor targetActor)
             {
-                Mod.Log.Debug?.Write($"Invalidating state for actor: {targetActor.DistinctId()}");
+                Mod.Log.Debug?.Log($"Invalidating state for actor: {targetActor.DistinctId()}");
                 ModState.InvalidateState(targetActor);
             }
 

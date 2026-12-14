@@ -264,3 +264,6 @@ __pycache__/
 Directory.Build.props 
 
 *.md.backup
+
+# ModTek created state file
+modstate.json

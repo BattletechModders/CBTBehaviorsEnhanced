@@ -24,13 +24,13 @@ namespace CBTBehaviorsEnhanced.Patches
                 {
                     if (!selectedAttack.IsRangedWeaponAllowed(__instance))
                     {
-                        Mod.UILog.Trace?.Write($"Weapon: {__instance.UIName} can NOT be used with melee state: {selectedAttack?.Label} on " +
+                        Mod.UILog.Trace?.Log($"Weapon: {__instance.UIName} can NOT be used with melee state: {selectedAttack?.Label} on " +
                             $"actor: {SharedState.CombatHUD?.SelectionHandler?.ActiveState?.SelectedActor.DistinctId()}");
                         __result = false;
                     }
                     else
                     {
-                        Mod.UILog.Trace?.Write($"  -- weapon: {__instance.UIName} allowed by melee state");
+                        Mod.UILog.Trace?.Log($"  -- weapon: {__instance.UIName} allowed by melee state");
                     }
                 }
 

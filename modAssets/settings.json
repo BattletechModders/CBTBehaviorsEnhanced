@@ -1,0 +1,203 @@
+{
+  "Features": {
+    "BiomeBreaches": true,
+    "PermanentEvasion": true,
+    "StartupChecks": true
+  },
+  "Developer": {
+    "ForceFallAfterJump": false,
+    "ForceInvalidateAllMeleeAttacks": false,
+    "DebugHeatToAdd": 0
+  },
+  "ToHitSelfJumped": 3,
+  "CustomCategories": {
+    "HipActuatorCategoryId": [
+      "LegHip"
+    ],
+    "UpperLegActuatorCategoryId": [
+      "LegUpperActuator"
+    ],
+    "LowerLegActuatorCategoryId": [
+      "LegLowerActuator"
+    ],
+    "FootActuatorCategoryId": [
+      "LegFootActuator"
+    ],
+    "ShoulderActuatorCategoryId": [
+      "ArmShoulder"
+    ],
+    "UpperArmActuatorCategoryId": [
+      "ArmUpperActuator"
+    ],
+    "LowerArmActuatorCategoryId": [
+      "ArmLowerActuator",
+      "OmniLowerActuator"
+    ],
+    "HandActuatorCategoryId": [
+      "ArmHandActuator",
+      "OmniHandActuator"
+    ]
+  },
+  "Heat": {
+    "EnableHeatMovementMods": true,
+    "Movement": {
+      "15": -1,
+      "30": -2,
+      "45": -3,
+      "60": -4,
+      "75": -5,
+      "93": -6,
+      "111": -7,
+      "129": -8,
+      "147": -9
+    },
+    "Firing": {
+      "24": 1,
+      "39": 2,
+      "51": 3,
+      "72": 4,
+      "99": 5,
+      "123": 6,
+      "144": 7
+    },
+    "Shutdown": {
+      "42": 0.1,
+      "54": 0.3,
+      "66": 0.6,
+      "78": 0.8,
+      "90": 0.9,
+      "102": 1,
+      "114": 1.1,
+      "126": 1.2,
+      "138": 1.3,
+      "150": -1
+    },
+    "Explosion": {
+      "57": 0.1,
+      "69": 0.2,
+      "84": 0.3,
+      "105": 0.4,
+      "120": 0.5,
+      "135": 0.6,
+      "150": 0.75
+    },
+    "PilotInjury": {
+      "84": 0.3,
+      "117": 0.6,
+      "141": 0.8
+    },
+    "SystemFailures": {
+      "108": 0.3,
+      "132": 0.6
+    },
+    "ShowLowOverheatAnim": 42,
+    "ShowExtremeOverheatAnim": 90,
+    "ShutdownFallThreshold": 0.75,
+    "MaxHeat": 150,
+    "WarnAtHeat": 42
+  },
+  "Melee": {
+    "ExtraHitsAverageAllDamage": true,
+    "ProneTargetAttackModifier": -2,
+    "FilterCanUseInMeleeWeaponsByAttack": true,
+    "DisableMeleeForVehicles": true,
+    "AI": {
+      "EvasionPipRemovedUtility": 10,
+      "EvasionPipLostUtility": 5,
+      "PilotInjuryMultiUtility": 1,
+      "MaxModifiedShutdownChance": 0.7,
+      "MaxEVForAmmoExplosionDamage": 60
+    },
+    "Charge": {
+      "AttackerDamagePerTargetTon": 0.5,
+      "TargetDamagePerAttackerTon": 0.5,
+      "AttackerInstabilityPerTargetTon": 0.5,
+      "TargetInstabilityPerAttackerTon": 0.5,
+      "DamageClusterDivisor": 25,
+      "UnsteadyAttackerOnHit": true,
+      "UnsteadyAttackerOnMiss": true,
+      "UnsteadyTargetOnHit": true,
+      "UsePilotingDelta": true,
+      "TargetVehicleEvasionPipsRemoved": 4,
+      "MultiplyAttackerSelfDamageByHexesMoved": false,
+      "SelfCTKillVirtDamageMulti": -1,
+      "ForceAlwaysInvalidForAI": false
+    },
+    "DFA": {
+      "BaseAttackBonus": 0,
+      "AttackerDamagePerTargetTon": 1.5,
+      "TargetDamagePerAttackerTon": 1.5,
+      "AttackerInstabilityPerTargetTon": 0.5,
+      "TargetInstabilityPerAttackerTon": 0.5,
+      "DamageClusterDivisor": 25,
+      "UnsteadyAttackerOnHit": true,
+      "UnsteadyAttackerOnMiss": true,
+      "UnsteadyTargetOnHit": true,
+      "UsePilotingDelta": true,
+      "TargetVehicleEvasionPipsRemoved": 4,
+      "EnableTrooperDFAButSeriouslyGetOnStratOpsAlready": false,
+      "ForceAlwaysInvalidForAI": false
+    },
+    "Kick": {
+      "BaseAttackBonus": -2,
+      "LegActuatorDamageMalus": 2,
+      "FootActuatorDamageMalus": 1,
+      "TargetDamagePerAttackerTon": 1,
+      "TargetInstabilityPerAttackerTon": 0.5,
+      "LegActuatorDamageReduction": 0.5,
+      "UnsteadyAttackerOnHit": false,
+      "UnsteadyAttackerOnMiss": true,
+      "UnsteadyTargetOnHit": true,
+      "TargetVehicleEvasionPipsRemoved": 4
+    },
+    "PhysicalWeapon": {
+      "ArmActuatorDamageMalus": 2,
+      "DefaultDamagePerAttackerTon": 0.2,
+      "DefaultInstabilityPerAttackerTon": 0.2,
+      "DefaultUnsteadyAttackerOnHit": false,
+      "DefaultUnsteadyAttackerOnMiss": false,
+      "DefaultUnsteadyTargetOnHit": false,
+      "TargetVehicleEvasionPipsRemoved": 0
+    },
+    "Punch": {
+      "ArmActuatorDamageMalus": 2,
+      "HandActuatorDamageMalus": 1,
+      "TargetDamagePerAttackerTon": 0.5,
+      "TargetInstabilityPerAttackerTon": 0.5,
+      "ArmActuatorDamageReduction": 0.5,
+      "UnsteadyAttackerOnHit": false,
+      "UnsteadyAttackerOnMiss": false,
+      "UnsteadyTargetOnHit": false,
+      "TargetVehicleEvasionPipsRemoved": 0
+    },
+    "Turrets": {
+      "DefaultTonnage": 100,
+      "LightTonnage": 35,
+      "MediumTonnage": 55,
+      "HeavyTonnage": 75
+    }
+  },
+  "Move": {
+    "MinimumMove": 40,
+    "HeatMovePenalty": 24,
+    "RunMulti": 1.5,
+    "FallAfterRunChance": 0.3,
+    "FallAfterJumpChance": 0.3,
+    "MPMetersPerHex": 24
+  },
+  "Piloting": {
+    "StabilityCheck": 0.3,
+    "DFAReductionMulti": 0.05,
+    "FallDamagePerTon": 1,
+    "FallDamageReductionMulti": 0.05,
+    "FallDamageClusterDivisor": 25
+  },
+  "SkillChecks": {
+    "ModPerPointOfPiloting": 0.05,
+    "ModPerPointOfGuts": 0.05
+  },
+  "Breaches": {
+    "VacuumCheck": 0.17,
+    "ThinAtmoCheck": 0.03
+  }
+}

@@ -31,7 +31,7 @@ namespace CBTBehaviorsEnhanced
 
                 Mech mech = __instance.owningActor as Mech;
                 if (__instance == null || __instance.owningActor == null || mech == null) return; // Nothing to do
-                Mod.ActivationLog.Debug?.Write($"OS:OU - entered for Mech: {CombatantUtils.Label(mech)} with autoBrace: {mech.AutoBrace}");
+                Mod.ActivationLog.Debug?.Log($"OS:OU - entered for Mech: {CombatantUtils.Label(mech)} with autoBrace: {mech.AutoBrace}");
 
                 // If state is true, orders were complete before we headed into the sequence, so skip
                 if (__state) return;
@@ -39,27 +39,27 @@ namespace CBTBehaviorsEnhanced
                 // If the seqeuence doesn't consume activation, it's not one we target. Ignore it.
                 if (!__instance.ConsumesActivation)
                 {
-                    Mod.ActivationLog.Debug?.Write($" -- !consumesActivation: {__instance.ConsumesActivation}, skipping");
+                    Mod.ActivationLog.Debug?.Log($" -- !consumesActivation: {__instance.ConsumesActivation}, skipping");
                     return;
                 }
 
                 if (mech.IsShutDown)
                 {
-                    Mod.ActivationLog.Debug?.Write(" -- Mech is shutdown, assuming a MechStartupSequence will handle this - skipping.");
+                    Mod.ActivationLog.Debug?.Log(" -- Mech is shutdown, assuming a MechStartupSequence will handle this - skipping.");
                     return;
                 }
 
                 bool isInterleaved = SharedState.Combat?.TurnDirector?.IsInterleaved == true;
                 if (isInterleaved)
                 {
-                    Mod.ActivationLog.Debug?.Write(" -- Combat is interleaved, should be handled by OnUpdate() or MechStartupSequence - skipping.");
+                    Mod.ActivationLog.Debug?.Log(" -- Combat is interleaved, should be handled by OnUpdate() or MechStartupSequence - skipping.");
                     return;
                 }
 
                 DoneWithActorSequence dwaSeq = __instance as DoneWithActorSequence;
                 if (dwaSeq != null)
                 {
-                    Mod.ActivationLog.Debug?.Write($" -- sequence is DoneWithActorSequence: {dwaSeq != null}, skipping.");
+                    Mod.ActivationLog.Debug?.Log($" -- sequence is DoneWithActorSequence: {dwaSeq != null}, skipping.");
                     return; // Either a complete ending sequence, or the specific sequence doesn't consume activation so return
                 }
 
@@ -67,25 +67,25 @@ namespace CBTBehaviorsEnhanced
                 bool sequenceIsComplete = __instance.sequenceIsComplete;
                 if (!sequenceIsComplete)
                 {
-                    Mod.ActivationLog.Debug?.Write($" -- !sequenceIsComplete: {sequenceIsComplete}, skipping");
+                    Mod.ActivationLog.Debug?.Log($" -- !sequenceIsComplete: {sequenceIsComplete}, skipping");
                     return;
                 }
 
                 // At this point, __state should be false and sequenceIsComplete is true. This represents OnUpdate flipping the value during it's processing.
-                Mod.ActivationLog.Info?.Write($" -- AT ACTIVATION END, checking for heat sequence creation. ");
-                Mod.ActivationLog.Info?.Write($"  -- isInterleavePending => {SharedState.Combat?.TurnDirector?.IsInterleavePending}  " +
+                Mod.ActivationLog.Info?.Log($" -- AT ACTIVATION END, checking for heat sequence creation. ");
+                Mod.ActivationLog.Info?.Log($"  -- isInterleavePending => {SharedState.Combat?.TurnDirector?.IsInterleavePending}  " +
                     $"highestEnemyContactLevel => {SharedState.Combat?.LocalPlayerTeam?.VisibilityCache.HighestEnemyContactLevel}");
 
                 // By default OrderSequence:OnUpdate doesn't apply a MechHeatSequence if you are in non-interleaved mode. Why? I don't know. Force it to add one here.
                 //MechHeatSequence heatSequence = mech.GenerateEndOfTurnHeat(__instance);
                 //if (heatSequence != null)
                 //{
-                //    Mod.ActivationLog.Info?.Write($" -- Creating heat sequence for non-interleaved mode");
+                //    Mod.ActivationLog.Info?.Log($" -- Creating heat sequence for non-interleaved mode");
                 //    __instance.AddChildSequence(heatSequence, __instance.MessageIndex);
                 //}
                 //else
                 //{
-                //    Mod.ActivationLog.Warn?.Write($"FAILED TO CREATE HEAT SEQUENCE FOR MECH: {mech.DistinctId()} - UNIT WILL CONTINUE TO GAIN HEAT!");
+                //    Mod.ActivationLog.Warning?.Log($"FAILED TO CREATE HEAT SEQUENCE FOR MECH: {mech.DistinctId()} - UNIT WILL CONTINUE TO GAIN HEAT!");
                 //}
 
             }
@@ -98,7 +98,7 @@ namespace CBTBehaviorsEnhanced
             {
                 if (!__runOriginal) return;
 
-                Mod.ActivationLog.Info?.Write($"AMS:OC:PRE entered for actor: {CombatantUtils.Label(__instance?.OwningActor)}");
+                Mod.ActivationLog.Info?.Log($"AMS:OC:PRE entered for actor: {CombatantUtils.Label(__instance?.OwningActor)}");
 
                 // Interleaved - check for visibility to any enemies 
                 if (!__instance.owningActor.Combat.TurnDirector.IsInterleaved)
@@ -112,12 +112,12 @@ namespace CBTBehaviorsEnhanced
                     // Vehicles, Naval unit & BA do not fall over
                     if (__instance.OwningMech.IsVehicle() || __instance.OwningMech.IsNaval() ||
                         __instance.OwningMech.IsTrooper()) return;
-                    Mod.Log.Info?.Write($"Actor: {CombatantUtils.Label(__instance.OwningMech)} has actuator damage, forcing piloting check.");
+                    Mod.Log.Info?.Log($"Actor: {CombatantUtils.Label(__instance.OwningMech)} has actuator damage, forcing piloting check.");
                     float checkMod = __instance.OwningMech.PilotCheckMod(Mod.Config.SkillChecks.ModPerPointOfPiloting);
                     bool sourcePassed = CheckHelper.DidCheckPassThreshold(Mod.Config.Move.FallAfterRunChance, __instance.OwningMech, checkMod, ModText.FT_Fall_After_Run);
                     if (!sourcePassed)
                     {
-                        Mod.Log.Info?.Write($"Source actor: {CombatantUtils.Label(__instance.OwningMech)} failed pilot check after sprinting with actuator damage, forcing fall.");
+                        Mod.Log.Info?.Log($"Source actor: {CombatantUtils.Label(__instance.OwningMech)} failed pilot check after sprinting with actuator damage, forcing fall.");
                         MechHelper.AddFallingSequence(__instance.OwningMech, __instance, ModText.FT_Fall_After_Run);
                     }
                 }
@@ -125,7 +125,7 @@ namespace CBTBehaviorsEnhanced
 
             static void Postfix(ActorMovementSequence __instance)
             {
-                Mod.ActivationLog.Info?.Write($"AMS:OC:POST - actor: {CombatantUtils.Label(__instance.OwningActor)} " +
+                Mod.ActivationLog.Info?.Log($"AMS:OC:POST - actor: {CombatantUtils.Label(__instance.OwningActor)} " +
                     $"autoBrace: {__instance.OwningActor.AutoBrace}  hasFired: {__instance.OwningActor.HasFiredThisRound}  consumesFiring: {__instance.ConsumesFiring}");
             }
         }
@@ -136,7 +136,7 @@ namespace CBTBehaviorsEnhanced
         {
             private static void Postfix(ActorMovementSequence __instance, ref bool __result)
             {
-                Mod.Log.Trace?.Write("AMS:CF:GET entered");
+                Mod.Log.Trace?.Log("AMS:CF:GET entered");
                 if (!__instance.OwningActor.Combat.TurnDirector.IsInterleaved)
                 {
                     // We want to auto-brace, and auto-brace requires that consumesFiring = false. So when no enemies are around, don't consume firing so 
@@ -152,7 +152,7 @@ namespace CBTBehaviorsEnhanced
         {
             private static void Postfix(MechJumpSequence __instance, ref bool __result)
             {
-                Mod.Log.Trace?.Write("AMS:CF:GET entered");
+                Mod.Log.Trace?.Log("AMS:CF:GET entered");
                 if (!__instance.owningActor.Combat.TurnDirector.IsInterleaved)
                 {
                     // We want to auto-brace, and auto-brace requires that consumesFiring = false. So when no enemies are around, don't consume firing so 
@@ -170,16 +170,16 @@ namespace CBTBehaviorsEnhanced
             {
                 if (!__runOriginal) return;
 
-                Mod.ActivationLog.Debug?.Write($"MJS:OC entered for actor: {CombatantUtils.Label(__instance.OwningMech)}");
+                Mod.ActivationLog.Debug?.Log($"MJS:OC entered for actor: {CombatantUtils.Label(__instance.OwningMech)}");
 
                 // Check for visibility to any enemies
                 if (!__instance.owningActor.Combat.TurnDirector.IsInterleaved)
                 {
-                    Mod.ActivationLog.Info?.Write("MJS:OC is not interleaved and no enemies - autobracing ");
+                    Mod.ActivationLog.Info?.Log("MJS:OC is not interleaved and no enemies - autobracing ");
                     __instance.owningActor.AutoBrace = true;
                 }
 
-                Mod.Log.Trace?.Write($"JUMP -- ABILITY_CONSUMES_FIRING: {__instance.AbilityConsumesFiring} / CONSUMES_FIRING: {__instance.ConsumesFiring}");
+                Mod.Log.Trace?.Log($"JUMP -- ABILITY_CONSUMES_FIRING: {__instance.AbilityConsumesFiring} / CONSUMES_FIRING: {__instance.ConsumesFiring}");
 
                 if (__instance.OwningMech == null) return; // Nothing more to do
 
@@ -190,14 +190,14 @@ namespace CBTBehaviorsEnhanced
                     if (__instance.OwningMech.IsVehicle() || __instance.OwningMech.IsNaval() ||
                         __instance.OwningMech.IsTrooper()) return;
 
-                    Mod.Log.Info?.Write($"Actor: {CombatantUtils.Label(__instance.OwningMech)} has actuator damage, forcing piloting check.");
+                    Mod.Log.Info?.Log($"Actor: {CombatantUtils.Label(__instance.OwningMech)} has actuator damage, forcing piloting check.");
                     float checkMod = __instance.OwningMech.PilotCheckMod(Mod.Config.SkillChecks.ModPerPointOfPiloting);
 
                     bool sourcePassed = Mod.Config.Developer.ForceFallAfterJump ? false :
                         CheckHelper.DidCheckPassThreshold(Mod.Config.Move.FallAfterJumpChance, __instance.OwningMech, checkMod, ModText.FT_Fall_After_Jump);
                     if (!sourcePassed)
                     {
-                        Mod.Log.Info?.Write($"Source actor: {CombatantUtils.Label(__instance.OwningMech)} failed pilot check after jumping with actuator damage, forcing fall.");
+                        Mod.Log.Info?.Log($"Source actor: {CombatantUtils.Label(__instance.OwningMech)} failed pilot check after jumping with actuator damage, forcing fall.");
                         MechHelper.AddFallingSequence(__instance.OwningMech, __instance, ModText.FT_Fall_After_Jump);
                     }
                 }
@@ -213,12 +213,12 @@ namespace CBTBehaviorsEnhanced
                 AbstractActor actor = SharedState.Combat.FindActorByGUID(__instance.ActorGUID);
                 if (actor != null)
                 {
-                    Mod.ActivationLog.Debug?.Write($"AAMI:I entered for actor: {CombatantUtils.Label(actor)}");
+                    Mod.ActivationLog.Debug?.Log($"AAMI:I entered for actor: {CombatantUtils.Label(actor)}");
 
                     // Check for visibility to any enemies
                     if (!actor.Combat.TurnDirector.IsInterleaved)
                     {
-                        Mod.ActivationLog.Info?.Write("MJS:OC is not interleaved and no enemies - autobracing ");
+                        Mod.ActivationLog.Info?.Log("MJS:OC is not interleaved and no enemies - autobracing ");
                         actor.AutoBrace = true;
                     }
                 }
@@ -235,14 +235,14 @@ namespace CBTBehaviorsEnhanced
             {
                 if (!__runOriginal) return;
 
-                Mod.Log.Trace?.Write("AA:RAS:PRE entered");
+                Mod.Log.Trace?.Log("AA:RAS:PRE entered");
 
                 __runOriginal = !Mod.Config.Features.PermanentEvasion;
             }
 
             private static void Postfix(AbstractActor __instance, string sourceID, int sequenceID, int stackItemID, AttackDirection attackDirection)
             {
-                Mod.Log.Trace?.Write("AA:RAS:POST entered");
+                Mod.Log.Trace?.Log("AA:RAS:POST entered");
                 if (!Mod.Config.Features.PermanentEvasion) { return; }
 
                 AttackDirector.AttackSequence attackSequence = __instance.Combat.AttackDirector.GetAttackSequence(sequenceID);

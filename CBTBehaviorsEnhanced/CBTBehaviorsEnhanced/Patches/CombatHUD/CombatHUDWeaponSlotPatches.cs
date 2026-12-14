@@ -20,7 +20,7 @@ namespace CBTBehaviorsEnhanced.Patches
 
             if (__instance == null || __instance.displayedWeapon == null || __instance.HUD.SelectedActor == null || target == null) return;
 
-            Mod.UILog.Trace?.Write("CHUDWS:SHC entered");
+            Mod.UILog.Trace?.Log("CHUDWS:SHC entered");
 
             AbstractActor actor = __instance.DisplayedWeapon.parent;
             if (actor.HasMovedThisRound && actor.JumpedLastRound ||
@@ -28,7 +28,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 SharedState.CombatHUD?.SelectionHandler?.ActiveState is SelectionStateJump))
             {
                 string localText = new Text(Mod.LocalizedText.Labels[ModText.LT_Label_Attacker_Jumped]).ToString();
-                Mod.UILog.Trace?.Write($"Adding Attacker Jump modifier of: {Mod.Config.ToHitSelfJumped}");
+                Mod.UILog.Trace?.Log($"Adding Attacker Jump modifier of: {Mod.Config.ToHitSelfJumped}");
                 __instance.AddToolTipDetail(localText, Mod.Config.ToHitSelfJumped);
             }
 
@@ -42,7 +42,7 @@ namespace CBTBehaviorsEnhanced.Patches
                     foreach (KeyValuePair<string, int> kvp in selectedAttack.AttackModifiers)
                     {
                         string localText = new Text(Mod.LocalizedText.Labels[kvp.Key]).ToString();
-                        Mod.UILog.Debug?.Write($" - SetHitChance found attack modifier: {localText} = {kvp.Value}");
+                        Mod.UILog.Debug?.Log($" - SetHitChance found attack modifier: {localText} = {kvp.Value}");
                         __instance.AddToolTipDetail(localText, kvp.Value);
                     }
                 }
@@ -65,7 +65,7 @@ namespace CBTBehaviorsEnhanced.Patches
 
             if (!(__instance.weaponSlotType == CombatHUDWeaponSlot.WeaponSlotType.Normal))
             {
-                Mod.UILog.Trace?.Write($"RefreshDisplayedWeapon:PRE - Updating {__instance.HUD.SelectedActor.DistinctId()} " +
+                Mod.UILog.Trace?.Log($"RefreshDisplayedWeapon:PRE - Updating {__instance.HUD.SelectedActor.DistinctId()} " +
                     $"melee or dfa weapon with text: {__instance.DamageText.text}");
                 return; // Skip melee and dfa weapons, let normal processing handle them
             }
@@ -77,15 +77,15 @@ namespace CBTBehaviorsEnhanced.Patches
                 MeleeAttack selectedAttack = ModState.GetSelectedAttack(__instance.HUD.SelectedActor);
                 if (selectedAttack != null)
                 {
-                    Mod.UILog.Trace?.Write($"Checking ranged weapons attacker: {__instance.HUD.SelectedActor.DistinctId()} using selectedAttack: {selectedAttack.Label}");
+                    Mod.UILog.Trace?.Log($"Checking ranged weapons attacker: {__instance.HUD.SelectedActor.DistinctId()} using selectedAttack: {selectedAttack.Label}");
 
                     // Check if the weapon can fire according to the select melee type
                     bool isAllowed = selectedAttack.IsRangedWeaponAllowed(__instance.displayedWeapon);
-                    Mod.UILog.Trace?.Write($"Ranged weapon '{__instance.displayedWeapon.UIName}' can fire in melee by type? {isAllowed}");
+                    Mod.UILog.Trace?.Log($"Ranged weapon '{__instance.displayedWeapon.UIName}' can fire in melee by type? {isAllowed}");
 
                     if (!isAllowed)
                     {
-                        Mod.UILog.Trace?.Write($"Disabling weapon from selection");
+                        Mod.UILog.Trace?.Log($"Disabling weapon from selection");
                         __instance.displayedWeapon.StatCollection.Set(ModStats.HBS_Weapon_Temporarily_Disabled, true);
                         return;
                     }
@@ -107,8 +107,8 @@ namespace CBTBehaviorsEnhanced.Patches
         {
 
             if (__instance == null || __instance.displayedWeapon == null || __instance.HUD.SelectedActor == null) return;
-            Mod.UILog.Trace?.Write("CHUDWS:UMW entered");
-            Mod.UILog.Debug?.Write($"UpdateMeleeWeapon called for: {__instance.HUD.SelectedActor.DistinctId()} using " +
+            Mod.UILog.Trace?.Log("CHUDWS:UMW entered");
+            Mod.UILog.Debug?.Log($"UpdateMeleeWeapon called for: {__instance.HUD.SelectedActor.DistinctId()} using " +
                 $"weapon: {__instance.displayedWeapon.UIName}_{__instance.displayedWeapon.uid}");
 
             MeleeAttack selectedAttack = ModState.GetSelectedAttack(__instance.HUD.SelectedActor);
@@ -128,7 +128,7 @@ namespace CBTBehaviorsEnhanced.Patches
                     new object[] { weapDam, punchDam, kickDam }
                     ).ToString();
                 __instance.DamageText.SetText(damageText);
-                Mod.UILog.Trace?.Write($"  -- default attackType has no damage, using damageText: {damageText}");
+                Mod.UILog.Trace?.Log($"  -- default attackType has no damage, using damageText: {damageText}");
             }
             else if (selectedAttack is ChargeAttack || selectedAttack is KickAttack || selectedAttack is PunchAttack || selectedAttack is WeaponAttack)
             {
@@ -148,7 +148,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 __instance.WeaponText.SetText(weaponLabel);
 
                 float totalDamage = selectedAttack.TargetDamageClusters.Sum();
-                Mod.UILog.Debug?.Write($" -- attackState: {attackName} has targetDamageClusters: {selectedAttack.TargetDamageClusters.Length}" +
+                Mod.UILog.Debug?.Log($" -- attackState: {attackName} has targetDamageClusters: {selectedAttack.TargetDamageClusters.Length}" +
                     $"  with totalDamage: {totalDamage}");
 
                 __instance.displayedWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_DamagePerShot, totalDamage);
@@ -156,7 +156,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 CustAmmoCategories.DamageModifiersCache.ClearDamageCache(__instance.displayedWeapon);
 
                 string damageTextS = $"{totalDamage}";
-                Mod.UILog.Trace?.Write($"  -- using damageText: {damageTextS}");
+                Mod.UILog.Trace?.Log($"  -- using damageText: {damageTextS}");
                 __instance.DamageText.SetText(damageTextS);
 
             }
@@ -172,12 +172,12 @@ namespace CBTBehaviorsEnhanced.Patches
         {
 
             if (__instance == null || __instance.displayedWeapon == null || __instance.HUD.SelectedActor == null) return;
-            Mod.UILog.Trace?.Write("CHUDWS:UDFAW entered");
+            Mod.UILog.Trace?.Log("CHUDWS:UDFAW entered");
 
             MeleeAttack selectedAttack = ModState.GetSelectedAttack(__instance.HUD.SelectedActor);
             if (selectedAttack == null || !(selectedAttack is DFAAttack))
             {
-                Mod.UILog.Trace?.Write("Defaulting DFA damage.");
+                Mod.UILog.Trace?.Log("Defaulting DFA damage.");
 
                 Mech parentMech = __instance.displayedWeapon.parent as Mech;
                 float targetDamage = parentMech.DFATargetDamage();
@@ -185,10 +185,10 @@ namespace CBTBehaviorsEnhanced.Patches
             }
             else if (selectedAttack is DFAAttack)
             {
-                Mod.UILog.Debug?.Write("Updating labels for DFA state.");
+                Mod.UILog.Debug?.Log("Updating labels for DFA state.");
 
                 float totalDamage = selectedAttack.TargetDamageClusters.Sum();
-                Mod.UILog.Trace?.Write($"  - damageS is: {totalDamage}");
+                Mod.UILog.Trace?.Log($"  - damageS is: {totalDamage}");
                 __instance.DamageText.SetText($"{totalDamage}");
 
             }
@@ -205,7 +205,7 @@ namespace CBTBehaviorsEnhanced.Patches
 
             if (__instance == null || __instance.displayedWeapon == null || __instance.HUD.SelectedActor == null) return;
 
-            Mod.UILog.Trace?.Write("CHUDWS:GTTS entered");
+            Mod.UILog.Trace?.Log("CHUDWS:GTTS entered");
 
             // Check melee patches
             MeleeAttack selectedAttack = ModState.GetSelectedAttack(__instance.HUD.SelectedActor);
@@ -214,7 +214,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 if (__instance.displayedWeapon.WeaponSubType == WeaponSubType.Melee)
                 {
                     float targetDamage = selectedAttack.TargetDamageClusters.Sum();
-                    Mod.UILog.Trace?.Write($" - Extra Strings for type: {__instance.displayedWeapon.Type} && {__instance.displayedWeapon.WeaponSubType} " +
+                    Mod.UILog.Trace?.Log($" - Extra Strings for type: {__instance.displayedWeapon.Type} && {__instance.displayedWeapon.WeaponSubType} " +
                         $"=> Damage: {targetDamage}  instability: {selectedAttack.TargetInstability}  " +
                         $"heat: {__instance.displayedHeat}");
                     __instance.ToolTipHoverElement.ExtraStrings = new List<Text>
@@ -227,7 +227,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 else if (__instance.displayedWeapon.WeaponSubType == WeaponSubType.DFA)
                 {
                     float targetDamage = selectedAttack.TargetDamageClusters.Sum();
-                    Mod.UILog.Trace?.Write($" - Extra Strings for type: {__instance.displayedWeapon.Type} && {__instance.displayedWeapon.WeaponSubType} " +
+                    Mod.UILog.Trace?.Log($" - Extra Strings for type: {__instance.displayedWeapon.Type} && {__instance.displayedWeapon.WeaponSubType} " +
                         $"=> Damage: {targetDamage}  instability: {selectedAttack.TargetInstability}  " +
                         $"heat: {__instance.displayedHeat}");
                     __instance.ToolTipHoverElement.ExtraStrings = new List<Text>

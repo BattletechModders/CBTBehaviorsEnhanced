@@ -16,7 +16,7 @@ namespace CBTBehaviorsEnhanced.Heat
             var sprintHeatMod = __instance.StatCollection.GetValue<float>(ModStats.SprintHeatMod);
             var sprintHeatMult = __instance.StatCollection.GetValue<float>(ModStats.SprintHeatMult);
             var tempResult = Mathf.RoundToInt((__result + sprintHeatMod) * sprintHeatMult);
-            Mod.HeatLog.Trace?.Write($"Mech_SprintHeat_Getter - {CombatantUtils.Label(__instance)} processing sprint heat modifiers: (original {__result} + mod {sprintHeatMod}) x mult {sprintHeatMult} = {tempResult}");
+            Mod.HeatLog.Trace?.Log($"Mech_SprintHeat_Getter - {CombatantUtils.Label(__instance)} processing sprint heat modifiers: (original {__result} + mod {sprintHeatMod}) x mult {sprintHeatMult} = {tempResult}");
             __result = tempResult;
         }
     }
@@ -34,7 +34,7 @@ namespace CBTBehaviorsEnhanced.Heat
             var walkHeatMod = __instance.StatCollection.GetValue<float>(ModStats.WalkHeatMod);
             var walkHeatMult = __instance.StatCollection.GetValue<float>(ModStats.WalkHeatMult);
             var tempResult = Mathf.RoundToInt((__result + walkHeatMod) * walkHeatMult);
-            Mod.HeatLog.Trace?.Write($"Mech_WalkHeat_Getter - {CombatantUtils.Label(__instance)} processing walk heat modifiers: (original {__result} + mod {walkHeatMod}) x mult {walkHeatMult} = {tempResult}");
+            Mod.HeatLog.Trace?.Log($"Mech_WalkHeat_Getter - {CombatantUtils.Label(__instance)} processing walk heat modifiers: (original {__result} + mod {walkHeatMod}) x mult {walkHeatMult} = {tempResult}");
             __result = tempResult;
         }
     }

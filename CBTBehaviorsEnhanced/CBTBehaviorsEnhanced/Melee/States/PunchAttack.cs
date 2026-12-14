@@ -24,7 +24,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         public PunchAttack(MeleeState state) : base(state)
         {
-            Mod.MeleeLog.Info?.Write($"Building PUNCH state for attacker: {state.attacker.DistinctId()} @ attackPos: {state.attackPos} vs. target: {state.target.DistinctId()}");
+            Mod.MeleeLog.Info?.Log($"Building PUNCH state for attacker: {state.attacker.DistinctId()} @ attackPos: {state.attackPos} vs. target: {state.target.DistinctId()}");
 
             this.Label = Mod.LocalizedText.Labels[ModText.LT_Label_Melee_Type_Punch];
             this.IsValid = ValidateAttack(state.attacker, state.target, state.validAnimations, state.skipValidatePathing);
@@ -55,31 +55,31 @@ namespace CBTBehaviorsEnhanced.MeleeStates
         {
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_NeverMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} disallowed as it can never be used in melee");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} disallowed as it can never be used in melee");
                 return false;
             }
 
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_HandHeld_NoArmMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} disallowed for punch as it is a handheld that requires hands");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} disallowed for punch as it is a handheld that requires hands");
                 return false;
             }
 
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_AlwaysMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} marked with AlwaysMelee category, force-enabling");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} marked with AlwaysMelee category, force-enabling");
                 return true;
             }
 
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_HandHeld_AlwaysArmMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} enabled for physical weapon, hand-held that should always be used");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} enabled for physical weapon, hand-held that should always be used");
                 return true;
             }
 
             if (weapon.Location == (int)ChassisLocations.LeftArm || weapon.Location == (int)ChassisLocations.RightArm)
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} disallowed for punch because it is in the arms.");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} disallowed for punch because it is in the arms.");
                 return false;
             }
 
@@ -91,37 +91,37 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             ActorMeleeCondition meleeCondition = ModState.GetMeleeCondition(attacker);
             if (!meleeCondition.CanPunch())
             {
-                Mod.MeleeLog.Info?.Write($"Attacker cannot punch, skipping.");
+                Mod.MeleeLog.Info?.Log($"Attacker cannot punch, skipping.");
                 return false;
             }
 
             // If we cannot punch - not a valid attack
             if (!validAnimations.Contains(MeleeAttackType.Punch) && !(validAnimations.Contains(MeleeAttackType.Tackle)))
             {
-                Mod.MeleeLog.Info?.Write("Animations do not include a punch or tackle, attacker cannot punch!");
+                Mod.MeleeLog.Info?.Log("Animations do not include a punch or tackle, attacker cannot punch!");
                 return false;
             }
 
             if (target.UnaffectedPathing())
             {
-                Mod.MeleeLog.Info?.Write($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
+                Mod.MeleeLog.Info?.Log($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
                 return false;
             }
 
             if (attacker.IsQuadMech())
             {
-                Mod.MeleeLog.Info?.Write($"Attacker is a quad, cannot punch.");
+                Mod.MeleeLog.Info?.Log($"Attacker is a quad, cannot punch.");
                 return false;
             }
 
             // If distance > walkSpeed, disable kick/physical weapon/punch            
             if (!skipValidatePathing && !state.HasWalkAttackNodes)
             {
-                Mod.MeleeLog.Info?.Write($"No walking nodes found for melee attack!");
+                Mod.MeleeLog.Info?.Log($"No walking nodes found for melee attack!");
                 return false;
             }
 
-            Mod.MeleeLog.Info?.Write("PUNCH ATTACK validated");
+            Mod.MeleeLog.Info?.Log("PUNCH ATTACK validated");
             return true;
         }
 
@@ -173,7 +173,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         private void CalculateDamages(Mech attacker, AbstractActor target)
         {
-            Mod.MeleeLog.Info?.Write($"Calculating PUNCH damage for attacker: {CombatantUtils.Label(attacker)} @ {attacker.tonnage} tons " +
+            Mod.MeleeLog.Info?.Log($"Calculating PUNCH damage for attacker: {CombatantUtils.Label(attacker)} @ {attacker.tonnage} tons " +
                 $"vs. target: {CombatantUtils.Label(target)}");
 
             float damage = attacker.PunchDamage();
@@ -189,13 +189,13 @@ namespace CBTBehaviorsEnhanced.MeleeStates
                 sb.Append(cluster);
                 sb.Append(", ");
             }
-            Mod.MeleeLog.Info?.Write(sb.ToString());
+            Mod.MeleeLog.Info?.Log(sb.ToString());
 
         }
 
         private void CalculateInstability(Mech attacker, AbstractActor target)
         {
-            Mod.MeleeLog.Info?.Write($"Calculating PUNCH instability for attacker: {CombatantUtils.Label(attacker)} @ {attacker.tonnage} tons " +
+            Mod.MeleeLog.Info?.Log($"Calculating PUNCH instability for attacker: {CombatantUtils.Label(attacker)} @ {attacker.tonnage} tons " +
                 $"vs. target: {CombatantUtils.Label(target)}");
 
             float instab = attacker.PunchInstability();

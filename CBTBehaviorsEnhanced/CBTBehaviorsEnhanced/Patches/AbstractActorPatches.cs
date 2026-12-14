@@ -10,7 +10,7 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         static void Postfix(AbstractActor __instance)
         {
-            Mod.Log.Debug?.Write($"AA:IES entered- setting CanShootAfterSprinting for actor:{__instance.DisplayName}");
+            Mod.Log.Debug?.Log($"AA:IES entered- setting CanShootAfterSprinting for actor:{__instance.DisplayName}");
             __instance.StatCollection.Set(ModStats.CanShootAfterSprinting, true);
         }
     }
@@ -21,7 +21,7 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         static void Postfix(AbstractActor __instance)
         {
-            Mod.ActivationLog.Debug?.Write($"AA:ONR entered - for actor: {__instance.DisplayName} with TD.IsInterleaved: {__instance.Combat.TurnDirector.IsInterleaved}. " +
+            Mod.ActivationLog.Debug?.Log($"AA:ONR entered - for actor: {__instance.DisplayName} with TD.IsInterleaved: {__instance.Combat.TurnDirector.IsInterleaved}. " +
                 $"Setting CanShootAfterSprinting: {__instance.Combat.TurnDirector.IsInterleaved}");
             //This is an easy place to put this where it will always be checked. This is the key to full non-interleaved combat.
             __instance.StatCollection.Set(ModStats.CanShootAfterSprinting, __instance.Combat.TurnDirector.IsInterleaved);
@@ -38,7 +38,7 @@ namespace CBTBehaviorsEnhanced.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.MoveLog.Info?.Write($"Recomputing pathing for actor: {__instance.DistinctId()}");
+            Mod.MoveLog.Info?.Log($"Recomputing pathing for actor: {__instance.DistinctId()}");
         }
 
         static void Postfix(AbstractActor __instance)
@@ -49,7 +49,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 PathNodeGrid sprintGrid = __instance.Pathing.SprintingGrid;
                 PathNodeGrid backwardGrid = __instance.Pathing.BackwardGrid;
 
-                Mod.MoveLog.Info?.Write($" -- after aa:orp reset, actor: {__instance.DistinctId()} has costLeft: {__instance?.Pathing.CostLeft}  " +
+                Mod.MoveLog.Info?.Log($" -- after aa:orp reset, actor: {__instance.DistinctId()} has costLeft: {__instance?.Pathing.CostLeft}  " +
                     $"maxDistance => walk: {walkGrid?.MaxDistance}  sprint: {sprintGrid?.MaxDistance}  backwards: {backwardGrid?.MaxDistance}");
             }
 
@@ -63,7 +63,7 @@ namespace CBTBehaviorsEnhanced.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.MoveLog.Info?.Write($"Resetting pathing for actor: {__instance.DistinctId()}");
+            Mod.MoveLog.Info?.Log($"Resetting pathing for actor: {__instance.DistinctId()}");
         }
 
         static void Postfix(AbstractActor __instance)
@@ -74,7 +74,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 PathNodeGrid sprintGrid = __instance.Pathing.SprintingGrid;
                 PathNodeGrid backwardGrid = __instance.Pathing.BackwardGrid;
 
-                Mod.MoveLog.Info?.Write($" -- after aa:rp reset, actor: {__instance.DistinctId()} has costLeft: {__instance?.Pathing.CostLeft}  " +
+                Mod.MoveLog.Info?.Log($" -- after aa:rp reset, actor: {__instance.DistinctId()} has costLeft: {__instance?.Pathing.CostLeft}  " +
                     $"maxDistance => walk: {walkGrid?.MaxDistance}  sprint: {sprintGrid?.MaxDistance}  backwards: {backwardGrid?.MaxDistance}");
             }
         }
@@ -87,7 +87,7 @@ namespace CBTBehaviorsEnhanced.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.MoveLog.Info?.Write($"Resetting path grid for actor: {actor.DistinctId()} for origin: {origin} and beginAngle: {beginAngle}");
+            Mod.MoveLog.Info?.Log($"Resetting path grid for actor: {actor.DistinctId()} for origin: {origin} and beginAngle: {beginAngle}");
         }
 
         static void Postfix(Pathing __instance, Vector3 origin, float beginAngle, AbstractActor actor, bool justStoodUp)
@@ -96,7 +96,7 @@ namespace CBTBehaviorsEnhanced.Patches
             PathNodeGrid sprintGrid = __instance.SprintingGrid;
             PathNodeGrid backwardGrid = __instance.BackwardGrid;
 
-            Mod.MoveLog.Info?.Write($" -- after p:rpg reset, actor: {actor.DistinctId()} has costLeft: {__instance.CostLeft}  " +
+            Mod.MoveLog.Info?.Log($" -- after p:rpg reset, actor: {actor.DistinctId()} has costLeft: {__instance.CostLeft}  " +
                 $"maxDistance => walk: {walkGrid?.MaxDistance}  sprint: {sprintGrid?.MaxDistance}  backwards: {backwardGrid?.MaxDistance}");
         }
     }

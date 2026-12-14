@@ -19,39 +19,39 @@ namespace CBTBehaviorsEnhanced.Heat
             if (mech == null) 
                 return;
             
-            Mod.Log.Info?.Write($"Processing startup for Mech: {CombatantUtils.Label(mech)}");
+            Mod.Log.Info?.Log($"Processing startup for Mech: {CombatantUtils.Label(mech)}");
 
             // Check to see if we should restart automatically
             float heatCheck = mech.HeatCheckMod(Mod.Config.SkillChecks.ModPerPointOfGuts);
             int futureHeat = mech.CurrentHeat - mech.AdjustedHeatsinkCapacity;
             bool passedStartupCheck = CheckHelper.DidCheckPassThreshold(Mod.Config.Heat.Shutdown, futureHeat, mech, heatCheck, ModText.FT_Check_Startup);
-            Mod.Log.Info?.Write($"  -- futureHeat: {futureHeat} = current: {mech.CurrentHeat} - HSCapacity: {mech.AdjustedHeatsinkCapacity} vs. heatCheck: {heatCheck} => passedStartup: {passedStartupCheck}");
+            Mod.Log.Info?.Log($"  -- futureHeat: {futureHeat} = current: {mech.CurrentHeat} - HSCapacity: {mech.AdjustedHeatsinkCapacity} vs. heatCheck: {heatCheck} => passedStartup: {passedStartupCheck}");
 
             float injuryCheckMod = mech.StatCollection.GetValue<float>(ModStats.InjuryCheckMod);
-            Mod.HeatLog.Debug?.Write($"  -- injuryCheck = skill: {heatCheck} + mod: {injuryCheckMod}");
+            Mod.HeatLog.Debug?.Log($"  -- injuryCheck = skill: {heatCheck} + mod: {injuryCheckMod}");
             bool failedInjuryCheck = CheckHelper.ResolvePilotInjuryCheck(mech, futureHeat, -1, -1, heatCheck + injuryCheckMod);
-            if (failedInjuryCheck) Mod.Log.Info?.Write("  -- unit did not pass injury check!");
+            if (failedInjuryCheck) Mod.Log.Info?.Log("  -- unit did not pass injury check!");
 
             float systemCheckMod = mech.StatCollection.GetValue<float>(ModStats.SystemFailureCheckMod);
-            Mod.HeatLog.Debug?.Write($"  -- systemFailureCheck = skill: {heatCheck} + mod: {systemCheckMod}");
+            Mod.HeatLog.Debug?.Log($"  -- systemFailureCheck = skill: {heatCheck} + mod: {systemCheckMod}");
             bool failedSystemFailureCheck = CheckHelper.ResolveSystemFailureCheck(mech, futureHeat, -1, heatCheck + systemCheckMod);
-            if (failedSystemFailureCheck) Mod.Log.Info?.Write("  -- unit did not pass system failure check!");
+            if (failedSystemFailureCheck) Mod.Log.Info?.Log("  -- unit did not pass system failure check!");
 
             float ammoCheckMod = mech.StatCollection.GetValue<float>(ModStats.AmmoCheckMod);
-            Mod.HeatLog.Debug?.Write($"  -- ammoCheck = skill: {heatCheck} + mod: {ammoCheckMod}");
+            Mod.HeatLog.Debug?.Log($"  -- ammoCheck = skill: {heatCheck} + mod: {ammoCheckMod}");
             bool failedAmmoCheck = CheckHelper.ResolveRegularAmmoCheck(mech, futureHeat, -1, heatCheck + ammoCheckMod);
-            if (failedAmmoCheck) Mod.Log.Info?.Write("  -- unit did not pass ammo explosion check!");
+            if (failedAmmoCheck) Mod.Log.Info?.Log("  -- unit did not pass ammo explosion check!");
 
             bool failedVolatileAmmoCheck = CheckHelper.ResolveVolatileAmmoCheck(mech, futureHeat, -1, heatCheck + ammoCheckMod);
-            if (failedVolatileAmmoCheck) Mod.Log.Info?.Write("  -- unit did not pass volatile ammo explosion check!");
+            if (failedVolatileAmmoCheck) Mod.Log.Info?.Log("  -- unit did not pass volatile ammo explosion check!");
 
             if (passedStartupCheck)
             {
-                Mod.Log.Debug?.Write($" -- passed startup roll, going through regular MechStartupSequence.");
+                Mod.Log.Debug?.Log($" -- passed startup roll, going through regular MechStartupSequence.");
                 return;
             }
 
-            Mod.Log.Info?.Write($" -- failed startup roll, venting heat but remaining offline.");
+            Mod.Log.Info?.Log($" -- failed startup roll, venting heat but remaining offline.");
 
             DoneWithActorSequence doneWithActorSequence = (DoneWithActorSequence)mech.GetDoneWithActorOrders();
             MechHeatSequence mechHeatSequence = new MechHeatSequence(OwningMech: mech, performHeatSinkStep: true, applyStartupHeatSinks: false, instigatorID: "STARTUP");
@@ -63,7 +63,7 @@ namespace CBTBehaviorsEnhanced.Heat
             combatGameState.MessageCenter.PublishMessage(message);
             AddSequenceToStackMessage.Publish(combatGameState.MessageCenter, doneWithActorSequence);
 
-            Mod.Log.Debug?.Write($" -- sent sequence to messageCenter");
+            Mod.Log.Debug?.Log($" -- sent sequence to messageCenter");
             __runOriginal = false;
         }
     }

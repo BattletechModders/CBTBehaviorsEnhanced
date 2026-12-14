@@ -17,17 +17,17 @@ namespace CBTBehaviorsEnhanced.Patches
             if (__instance != null && __instance.Combat.EncounterLayerData != null)
             {
                 __instance.Combat.EncounterLayerData.turnDirectorBehavior = TurnDirectorBehaviorType.RemainInterleaved;
-                Mod.Log.Info?.Write("Interleaved mode set to: REMAIN_INTERLEAVED");
+                Mod.Log.Info?.Log("Interleaved mode set to: REMAIN_INTERLEAVED");
             }
             else
             {
-                Mod.Log.Warn?.Write("COULD NOT FIND ENCOUNTER_LAYER_DATA - INTERLEAVED FIX CANNOT BE APPLIED!");
+                Mod.Log.Warning?.Log("COULD NOT FIND ENCOUNTER_LAYER_DATA - INTERLEAVED FIX CANNOT BE APPLIED!");
             }
 
             // Check for hull breach biomes
             if (__instance.Combat.MapMetaData == null)
             {
-                Mod.Log.Warn?.Write("MAP Metadata WAS NULL, SKIPPING BREACH CHECK");
+                Mod.Log.Warning?.Log("MAP Metadata WAS NULL, SKIPPING BREACH CHECK");
             }
             else
             {
@@ -35,14 +35,14 @@ namespace CBTBehaviorsEnhanced.Patches
                 {
                     case Biome.BIOMESKIN.lunarVacuum:
                         ModState.BreachCheck = Mod.Config.Breaches.VacuumCheck;
-                        Mod.Log.Debug?.Write($"Lunar biome detected - setting breach chance to: {ModState.BreachCheck}");
+                        Mod.Log.Debug?.Log($"Lunar biome detected - setting breach chance to: {ModState.BreachCheck}");
                         break;
                     case Biome.BIOMESKIN.martianVacuum:
                         ModState.BreachCheck = Mod.Config.Breaches.ThinAtmoCheck;
-                        Mod.Log.Debug?.Write($"Martian biome detected - setting breach chance to: {ModState.BreachCheck}");
+                        Mod.Log.Debug?.Log($"Martian biome detected - setting breach chance to: {ModState.BreachCheck}");
                         break;
                     default:
-                        Mod.Log.Debug?.Write($"Biome of {__instance.Combat.MapMetaData.biomeSkin} detected. No special behaviors.");
+                        Mod.Log.Debug?.Log($"Biome of {__instance.Combat.MapMetaData.biomeSkin} detected. No special behaviors.");
                         return;
                 }
             }
@@ -56,7 +56,7 @@ namespace CBTBehaviorsEnhanced.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write($"TD:OTAAC invoked");
+            Mod.Log.Trace?.Log($"TD:OTAAC invoked");
 
             if (__instance.IsMissionOver)
             {
@@ -64,34 +64,34 @@ namespace CBTBehaviorsEnhanced.Patches
                 return;
             }
 
-            Mod.Log.Debug?.Write($"TD isInterleaved: {__instance.Combat.TurnDirector.IsInterleaved}  isInterleavePending: {__instance.Combat.TurnDirector.IsInterleavePending}" +
+            Mod.Log.Debug?.Log($"TD isInterleaved: {__instance.Combat.TurnDirector.IsInterleaved}  isInterleavePending: {__instance.Combat.TurnDirector.IsInterleavePending}" +
                 $"  isNonInterleavePending: {__instance.Combat.TurnDirector.IsNonInterleavePending}");
 
             foreach (TurnActor turnActor in __instance.TurnActors)
             {
                 if (turnActor is Team teamActor)
                 {
-                    Mod.Log.Debug?.Write($" -- TEAM: {teamActor.Name} --");
+                    Mod.Log.Debug?.Log($" -- TEAM: {teamActor.Name} --");
                     foreach (AbstractActor actor in teamActor.units)
                     {
-                        Mod.Log.Debug?.Write($" ---- UNIT: {actor.DistinctId()}");
+                        Mod.Log.Debug?.Log($" ---- UNIT: {actor.DistinctId()}");
                     }
                 }
                 else if (turnActor is AITeam aiTeam)
                 {
-                    Mod.Log.Debug?.Write($" -- AI TEAM: {aiTeam.Name} --");
+                    Mod.Log.Debug?.Log($" -- AI TEAM: {aiTeam.Name} --");
                     foreach (AbstractActor actor in aiTeam.units)
                     {
-                        Mod.Log.Debug?.Write($" ---- UNIT: {actor.DistinctId()}");
+                        Mod.Log.Debug?.Log($" ---- UNIT: {actor.DistinctId()}");
                     }
                 }
                 else if ("EFFECT MANAGER SINGLETON".Equals(turnActor.GUID, StringComparison.InvariantCultureIgnoreCase))
                 {
-                    Mod.Log.Debug?.Write($" -- TEAM: Effect Manager --");
+                    Mod.Log.Debug?.Log($" -- TEAM: Effect Manager --");
                 }
                 else
                 {
-                    Mod.Log.Debug?.Write($" -- TEAM: Unknown team activated! {turnActor.GUID} --");
+                    Mod.Log.Debug?.Log($" -- TEAM: Unknown team activated! {turnActor.GUID} --");
                 }
             }
 
@@ -101,22 +101,22 @@ namespace CBTBehaviorsEnhanced.Patches
                 AbstractActor abstractActor = objectsOfType[i] as AbstractActor;
                 if (abstractActor != null && abstractActor.team == null)
                 {
-                    Mod.Log.Error?.Write($"Unit {CombatantUtils.Label(abstractActor)} has no assigned team!");
+                    Mod.Log.Error?.Log($"Unit {CombatantUtils.Label(abstractActor)} has no assigned team!");
                 }
             }
 
             int numUnusedUnitsForCurrentPhase = __instance.TurnActors[__instance.ActiveTurnActorIndex].GetNumUnusedUnitsForCurrentPhase();
-            Mod.Log.Info?.Write($"There are {numUnusedUnitsForCurrentPhase} unusedUnits in the current phase");
+            Mod.Log.Info?.Log($"There are {numUnusedUnitsForCurrentPhase} unusedUnits in the current phase");
 
             // If we are in non-interleaved mode, and there are additional units to active, do so.
             if (!__instance.IsInterleavePending && !__instance.IsInterleaved && numUnusedUnitsForCurrentPhase > 0)
             {
-                Mod.Log.Info?.Write("Sending TurnActorActivateMessage");
+                Mod.Log.Info?.Log("Sending TurnActorActivateMessage");
                 __instance.SendTurnActorActivateMessage(__instance.ActiveTurnActorIndex);
             }
             else
             {
-                Mod.Log.Debug?.Write("Incrementing ActiveTurnActor");
+                Mod.Log.Debug?.Log("Incrementing ActiveTurnActor");
                 __instance.IncrementActiveTurnActor();
             }
 
@@ -133,11 +133,11 @@ namespace CBTBehaviorsEnhanced.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write($"TD:DAUHCWE_GET - entered.");
+            Mod.Log.Trace?.Log($"TD:DAUHCWE_GET - entered.");
 
             __result = false;
 
-            Mod.Log.Debug?.Write(" == Checking units for contact with enemy ==");
+            Mod.Log.Debug?.Log(" == Checking units for contact with enemy ==");
             try
             {
                 List<AbstractActor> allActors = SharedState.Combat.AllActors;
@@ -145,7 +145,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 foreach (AbstractActor actor in allActors)
                 {
                     bool hasContact = actor.HasAnyContactWithEnemy;
-                    Mod.Log.Debug?.Write($" -- Unit: {actor.DistinctId()} hasContact: {hasContact}  " +
+                    Mod.Log.Debug?.Log($" -- Unit: {actor.DistinctId()} hasContact: {hasContact}  " +
                         $"highestVisLevel => selfCache: {actor?.VisibilityCache?.HighestEnemyContactLevel}  parentCache: {actor?.VisibilityCache?.ParentCache?.HighestEnemyContactLevel}");
 
                     if (hasContact)
@@ -156,9 +156,9 @@ namespace CBTBehaviorsEnhanced.Patches
             }
             catch (Exception e)
             {
-                Mod.Log.Warn?.Write(e, "Failed to check contact with enemy successful, will return false!");
+                Mod.Log.Warning?.Log("Failed to check contact with enemy successful, will return false!", e);
             }
-            Mod.Log.Debug?.Write(" == DONE ==");
+            Mod.Log.Debug?.Log(" == DONE ==");
 
             __runOriginal = false;            
         }
@@ -172,10 +172,10 @@ namespace CBTBehaviorsEnhanced.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write($"TD:NC - entered.");
+            Mod.Log.Trace?.Log($"TD:NC - entered.");
             if (__instance.IsInterleaved && contactLevel == VisibilityLevel.None && !__instance.DoAnyUnitsHaveContactWithEnemy)
             {
-                Mod.Log.Info?.Write("Intercepting lostContact state, allowing remainder of actors to move.");
+                Mod.Log.Info?.Log("Intercepting lostContact state, allowing remainder of actors to move.");
                 __runOriginal = false;
             }
         }
@@ -188,9 +188,9 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         public static void Postfix(TurnDirector __instance)
         {
-            Mod.Log.Trace?.Write($"TD:ECR - entered.");
+            Mod.Log.Trace?.Log($"TD:ECR - entered.");
 
-            Mod.Log.Info?.Write($"ON ROUND END: isInterleaved: {__instance.Combat.TurnDirector.IsInterleaved}  " +
+            Mod.Log.Info?.Log($"ON ROUND END: isInterleaved: {__instance.Combat.TurnDirector.IsInterleaved}  " +
                 $"isInterleavePending: {__instance.Combat.TurnDirector.IsInterleavePending}  " +
                 $"isNonInterleavePending: {__instance.Combat.TurnDirector.IsNonInterleavePending}");
             if (__instance.IsInterleaved && !__instance.DoAnyUnitsHaveContactWithEnemy)
@@ -198,7 +198,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 bool hasContact = __instance.DoAnyUnitsHaveContactWithEnemy;
                 if (!hasContact)
                 {
-                    Mod.Log.Info?.Write("No actors have contact, returning to non-interleaved mode.");
+                    Mod.Log.Info?.Log("No actors have contact, returning to non-interleaved mode.");
 
                     __instance.IsInterleaved = false;
 
@@ -215,11 +215,11 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         public static void Postfix(TurnDirector __instance)
         {
-            Mod.Log.Trace?.Write($"TD:OLC - entered.");
+            Mod.Log.Trace?.Log($"TD:OLC - entered.");
 
-            Mod.Log.Info?.Write($"TD isInterleaved: {__instance.Combat.TurnDirector.IsInterleaved}  isInterleavePending: {__instance.Combat.TurnDirector.IsInterleavePending}" +
+            Mod.Log.Info?.Log($"TD isInterleaved: {__instance.Combat.TurnDirector.IsInterleaved}  isInterleavePending: {__instance.Combat.TurnDirector.IsInterleavePending}" +
                 $"  isNonInterleavePending: {__instance.Combat.TurnDirector.IsNonInterleavePending}");
-            Mod.Log.Info?.Write("Changing interleaved type!");
+            Mod.Log.Info?.Log("Changing interleaved type!");
 
             __instance.Combat.MessageCenter.PublishMessage(new InterleaveChangedMessage());
         }

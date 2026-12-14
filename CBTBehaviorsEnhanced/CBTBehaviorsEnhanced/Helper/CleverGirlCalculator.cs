@@ -28,26 +28,26 @@ namespace CBTBehaviorsEnhanced.Helper
 
             try
             {
-                Mod.AILog.Info?.Write($"=== Optimizing melee attack for attacker: {attacker.DistinctId()} vs. " +
+                Mod.AILog.Info?.Log($"=== Optimizing melee attack for attacker: {attacker.DistinctId()} vs. " +
                     $"target: {target.DistinctId()} at attackPos: {attackPos} with {canFireInMeleeWeapons.Count} melee ranged weapons.");
 
-                Mod.AILog.Info?.Write($"Generating melee state - see melee log.");
+                Mod.AILog.Info?.Log($"Generating melee state - see melee log.");
                 MeleeState meleeStates = MeleeHelper.GetMeleeStates(attacker, attackPos, target);
 
                 // Iterate each state, add physical and weapon damage and evaluate virtual benefit from the sum
-                Mod.AILog.Info?.Write($"Iterating non-DFA melee states.");
+                Mod.AILog.Info?.Log($"Iterating non-DFA melee states.");
                 float highestStateDamage = 0f;
                 List<MeleeAttack> allStates = new List<MeleeAttack> { meleeStates.Charge, meleeStates.Kick, meleeStates.PhysicalWeapon, meleeStates.Punch };
                 foreach (MeleeAttack meleeState in allStates)
                 {
-                    Mod.AILog.Info?.Write($"Evaluating damage for state: {meleeState.Label}");
+                    Mod.AILog.Info?.Log($"Evaluating damage for state: {meleeState.Label}");
                     if (!meleeState.IsValid)
                     {
-                        Mod.AILog.Info?.Write($" -- melee state is invalid, skipping.");
+                        Mod.AILog.Info?.Log($" -- melee state is invalid, skipping.");
                         continue;
                     }
 
-                    Mod.AILog.Info?.Write($"  -- Checking ranged weapons");
+                    Mod.AILog.Info?.Log($"  -- Checking ranged weapons");
                     float rangedDamage = 0;
                     float rangedStab = 0;
                     float rangedHeat = 0;
@@ -61,7 +61,7 @@ namespace CBTBehaviorsEnhanced.Helper
                             rangedDamage += weapon.StructureDamagePerShot * weapon.ShotsWhenFired;
                             rangedStab += weapon.Instability() * weapon.ShotsWhenFired;
                             rangedHeat += weapon.HeatDamagePerShot * weapon.ShotsWhenFired;
-                            Mod.AILog.Info?.Write($"  weapon: {weapon.UIName} adds damage: {weapon.DamagePerShot} " +
+                            Mod.AILog.Info?.Log($"  weapon: {weapon.UIName} adds damage: {weapon.DamagePerShot} " +
                                 $"structDam: {weapon.StructureDamagePerShot} instab: {weapon.Instability()}  heat: {weapon.HeatDamagePerShot} " +
                                 $"x shots: {weapon.ShotsWhenFired}");
                         }
@@ -80,7 +80,7 @@ namespace CBTBehaviorsEnhanced.Helper
 
                     if (stateTotalDamage > highestStateDamage)
                     {
-                        Mod.AILog.Debug?.Write($"  State {meleeState.Label} exceeds previous state damages, adding it as highest damage state");
+                        Mod.AILog.Debug?.Log($"  State {meleeState.Label} exceeds previous state damages, adding it as highest damage state");
                         highestStateDamage = stateTotalDamage;
 
                         totalStateDamage = stateTotalDamage;
@@ -91,24 +91,24 @@ namespace CBTBehaviorsEnhanced.Helper
                         usableWeapons.AddRange(stateWeapons);
                     }
                 }
-                Mod.AILog.Info?.Write($"Iteration complete.");
+                Mod.AILog.Info?.Log($"Iteration complete.");
 
-                Mod.AILog.Info?.Write($"=== Best state for attacker: {attacker.DistinctId()} vs. " +
+                Mod.AILog.Info?.Log($"=== Best state for attacker: {attacker.DistinctId()} vs. " +
                     $"target: {target.DistinctId()} at attackPos: {attackPos} is state: {selectedState?.Label} with " +
                     $"virtualMeleeDamage: {virtualMeleeDamage} and totalStateDamage: {totalStateDamage}");
             }
             catch (Exception e)
             {
-                Mod.AILog.Warn?.Write(e, $"Failed to optimize melee attack! ");
-                Mod.AILog.Warn?.Write($"  Attacker: {(attacker == null ? "IS NULL" : attacker.DistinctId())}");
-                Mod.AILog.Warn?.Write($"  Target: {(target == null ? "IS NULL" : target.DistinctId())}");
+                Mod.AILog.Warning?.Log("Failed to optimize melee attack!", e);
+                Mod.AILog.Warning?.Log($"  Attacker: {(attacker == null ? "IS NULL" : attacker.DistinctId())}");
+                Mod.AILog.Warning?.Log($"  Target: {(target == null ? "IS NULL" : target.DistinctId())}");
             }
         }
 
         public static float CalculateUtilityVirtualDamage(Mech attacker, Vector3 attackPos, Mech targetMech, float rangedStab, MeleeAttack meleeState)
         {
             float totalTargetStab = meleeState.TargetInstability + rangedStab;
-            Mod.MeleeLog.Info?.Write($"  - Calculating utility based upon total projected instab of: {totalTargetStab}");
+            Mod.MeleeLog.Info?.Log($"  - Calculating utility based upon total projected instab of: {totalTargetStab}");
 
             // Apply evasion break and knockdown utility to the melee weapon
             float evasionBreakUtility = 0f;
@@ -118,7 +118,7 @@ namespace CBTBehaviorsEnhanced.Helper
             {
                 // Target will lose their evasion pips
                 evasionBreakUtility = targetMech.EvasivePipsCurrent * Mod.Config.Melee.AI.EvasionPipRemovedUtility;
-                Mod.MeleeLog.Info?.Write($"  Adding {evasionBreakUtility} virtual damage to EV from " +
+                Mod.MeleeLog.Info?.Log($"  Adding {evasionBreakUtility} virtual damage to EV from " +
                                          $"evasivePips: {targetMech.EvasivePipsCurrent} x bonusDamagePerPip: {Mod.Config.Melee.AI.EvasionPipRemovedUtility}");
             }
 
@@ -130,7 +130,7 @@ namespace CBTBehaviorsEnhanced.Helper
                 if (AttackHelper.WillInjuriesKillTarget(targetMech, 1))
                 {
                     knockdownUtility = centerTorsoArmorAndStructure * Mod.Config.Melee.AI.PilotInjuryMultiUtility;
-                    Mod.MeleeLog.Info?.Write($"  Adding {knockdownUtility} virtual damage to EV from " +
+                    Mod.MeleeLog.Info?.Log($"  Adding {knockdownUtility} virtual damage to EV from " +
                                              $"centerTorsoArmorAndStructure: {centerTorsoArmorAndStructure} x injuryMultiUtility: {Mod.Config.Melee.AI.PilotInjuryMultiUtility}");
                 }
                 else
@@ -140,7 +140,7 @@ namespace CBTBehaviorsEnhanced.Helper
                     if (injuryDivisor <= 0) injuryDivisor = 1;
 
                     knockdownUtility = (centerTorsoArmorAndStructure * Mod.Config.Melee.AI.PilotInjuryMultiUtility) / injuryDivisor;
-                    Mod.MeleeLog.Info?.Write($"  Adding {knockdownUtility} virtual damage to EV from " +
+                    Mod.MeleeLog.Info?.Log($"  Adding {knockdownUtility} virtual damage to EV from " +
                                              $"(centerTorsoArmorAndStructure: {centerTorsoArmorAndStructure} x injuryMultiUtility: {Mod.Config.Melee.AI.PilotInjuryMultiUtility}) " +
                                              $"/ injuryDivisor: {injuryDivisor}");
                 }
@@ -156,7 +156,7 @@ namespace CBTBehaviorsEnhanced.Helper
             {
                 // TODO: Should evaluate chance to hit, and apply these partial damage based upon success chances
                 selfEvasionDamage = normedNewPips * Mod.Config.Melee.AI.EvasionPipLostUtility;
-                Mod.MeleeLog.Info?.Write($"  Reducing virtual damage by {selfEvasionDamage} due to potential loss of {normedNewPips} pips.");
+                Mod.MeleeLog.Info?.Log($"  Reducing virtual damage by {selfEvasionDamage} due to potential loss of {normedNewPips} pips.");
             }
 
             // Check to see how much damage the attacker will take
@@ -164,11 +164,11 @@ namespace CBTBehaviorsEnhanced.Helper
             if (meleeState.AttackerDamageClusters.Length > 0)
             {
                 selfDamage = meleeState.AttackerDamageClusters.Sum();
-                Mod.MeleeLog.Info?.Write($"  Reducing virtual damage by {selfDamage} due to attacker damage on attack.");
+                Mod.MeleeLog.Info?.Log($"  Reducing virtual damage by {selfDamage} due to attacker damage on attack.");
             }
 
             float virtualDamage = evasionBreakUtility + knockdownUtility;
-            Mod.MeleeLog.Info?.Write($"  Virtual damage base {virtualDamage} = " +
+            Mod.MeleeLog.Info?.Log($"  Virtual damage base {virtualDamage} = " +
                                      $"evasionBreakUtility: {evasionBreakUtility} + knockdownUtility: {knockdownUtility}");
 
             float selfCenterTorsoArmorAndStructure = attacker.GetCurrentArmor(ArmorLocation.CenterTorso) + attacker.GetCurrentStructure(ChassisLocations.CenterTorso);
@@ -177,16 +177,16 @@ namespace CBTBehaviorsEnhanced.Helper
                 virtualDamage += selfEvasionDamage;
                 virtualDamage += selfDamage;
                 virtualDamage *= Mod.Config.Melee.Charge.SelfCTKillVirtDamageMulti;
-                Mod.MeleeLog.Info?.Write($"  virtual damage can CT kill, inverting virtual damage");
+                Mod.MeleeLog.Info?.Log($"  virtual damage can CT kill, inverting virtual damage");
             }
             else
             {
                 virtualDamage -= selfEvasionDamage;
                 virtualDamage -= selfDamage;
-                Mod.MeleeLog.Info?.Write($"  virtual damage reduced by selfDamage: {selfDamage} selfEvasionDamage: {selfEvasionDamage}");
+                Mod.MeleeLog.Info?.Log($"  virtual damage reduced by selfDamage: {selfDamage} selfEvasionDamage: {selfEvasionDamage}");
             }
 
-            Mod.MeleeLog.Info?.Write($"  Modified virtual damage: {virtualDamage}");
+            Mod.MeleeLog.Info?.Log($"  Modified virtual damage: {virtualDamage}");
             return virtualDamage;
         }
     }

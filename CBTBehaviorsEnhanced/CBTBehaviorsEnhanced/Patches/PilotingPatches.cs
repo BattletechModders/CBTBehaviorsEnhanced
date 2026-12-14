@@ -12,7 +12,7 @@ namespace CBTBehaviorsEnhanced
         {
             public static void Postfix(Mech __instance, WeaponHitInfo hitInfo, Weapon weapon, MeleeAttackType meleeAttackType)
             {
-                Mod.Log.Trace?.Write("M:RWD entered.");
+                Mod.Log.Trace?.Log("M:RWD entered.");
 
                 AttackDirector.AttackSequence attackSequence = __instance.Combat.AttackDirector.GetAttackSequence(hitInfo.attackSequenceId);
                 AbstractActor target = __instance.Combat.FindActorByGUID(hitInfo.targetId);

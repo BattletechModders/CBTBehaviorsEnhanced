@@ -29,7 +29,7 @@ namespace CBTBehaviorsEnhanced
         public const string FT_Hull_Breach = "HULL_BREACH";
 
         public const string FT_Swarm_Attack = "SWARM_ATTACK";
-        public Dictionary<string, string> Floaties = new();
+        public Dictionary<string, string> Floaties = [];
 
         // CombatHUDTooltip Localization 
         public const string CHUD_TT_Title = "TITLE";
@@ -49,7 +49,7 @@ namespace CBTBehaviorsEnhanced
         public const string CHUDSP_TT_WARN_SHUTDOWN_TEXT = "SHUTDOWN_ICON_TEXT";
         public const string CHUDSP_TT_WARN_OVERHEAT_TITLE = "OVERHEAT_ICON_TITLE";
         public const string CHUDSP_TT_WARN_OVERHEAT_TEXT = "OVERHEAT_ICON_TEXT";
-        public Dictionary<string, string> Tooltips = new();
+        public Dictionary<string, string> Tooltips = [];
 
         // Long-form Attack descriptions
         public const string LT_AtkDesc_Charge_Desc = "CHARGE_DESC";
@@ -57,7 +57,7 @@ namespace CBTBehaviorsEnhanced
         public const string LT_AtkDesc_Kick_Desc = "KICK_DESC";
         public const string LT_AtkDesc_Physical_Weapon_Desc = "PHYSICAL_WEAPON_DESC";
         public const string LT_AtkDesc_Punch_Desc = "PUNCH_DESC";
-        public Dictionary<string, string> AttackDescriptions = new();
+        public Dictionary<string, string> AttackDescriptions = [];
 
         // Labels for weapon tooltips
         public const string LT_Label_Actuator_Damage = "ATK_MOD_ACTUATOR_DAMAGE";
@@ -97,48 +97,48 @@ namespace CBTBehaviorsEnhanced
         public const string LT_Label_Weapon_Panel_Melee_Weapon = "WEAPON_PANEL_MELEE_WEAPON";
         public const string LT_Label_Weapon_Panel_Melee_No_Attack_Type = "WEAPON_PANEL_MELEE_NO_ATTACK_TYPE";
         public const string LT_Label_Weapon_Panel_Melee_No_Attack_Type_Damage = "WEAPON_PANEL_MELEE_NO_ATTACK_TYPE_DAMAGE";
-        public Dictionary<string, string> Labels = new();
+        public Dictionary<string, string> Labels = [];
 
         // In-game quips that can be displayed
         public class QuipsConfig
         {
-            public List<string> Breach = new();
-            public List<string> Knockdown = new();
-            public List<string> Startup = new();
+            public List<string> Breach = [];
+            public List<string> Knockdown = [];
+            public List<string> Startup = [];
         }
         public QuipsConfig Quips = new();
 
         public void LogConfig()
         {
-            Mod.Log.Info?.Write("=== MOD TEXT BEGIN ===");
+            Mod.Log.Info?.Log("=== MOD TEXT BEGIN ===");
 
-            Mod.Log.Info?.Write("  -- Floaties");
+            Mod.Log.Info?.Log("  -- Floaties");
             foreach (KeyValuePair<string, string> kvp in this.Floaties)
             {
-                Mod.Log.Info?.Write($"  {kvp.Key}: {kvp.Value}");
+                Mod.Log.Info?.Log($"  {kvp.Key}: {kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- Tooltips");
+            Mod.Log.Info?.Log("  -- Tooltips");
             foreach (KeyValuePair<string, string> kvp in this.Tooltips)
             {
-                Mod.Log.Info?.Write($"  {kvp.Key}: {kvp.Value}");
+                Mod.Log.Info?.Log($"  {kvp.Key}: {kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- Attack Descriptions");
+            Mod.Log.Info?.Log("  -- Attack Descriptions");
             foreach (KeyValuePair<string, string> kvp in this.AttackDescriptions)
             {
-                Mod.Log.Info?.Write($"  {kvp.Key}: {kvp.Value}");
+                Mod.Log.Info?.Log($"  {kvp.Key}: {kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- Labels");
+            Mod.Log.Info?.Log("  -- Labels");
             foreach (KeyValuePair<string, string> kvp in this.Labels)
             {
-                Mod.Log.Info?.Write($"  {kvp.Key}: {kvp.Value}");
+                Mod.Log.Info?.Log($"  {kvp.Key}: {kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
         }
 
         // Newtonsoft seems to merge values into existing dictionaries instead of replacing them entirely. So instead

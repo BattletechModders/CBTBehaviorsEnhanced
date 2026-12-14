@@ -51,12 +51,12 @@ namespace CBTBehaviorsEnhanced.Helper
             if (UnitHelper.IsVehicle(target))
             {
                 multi = meleeWeapon.WeaponCategoryValue.VehicleDamageMultiplier;
-                Mod.UILog.Debug?.Write($"Target: {target.DistinctId()} is a vehicle, using melee damage multipler: {multi}");
+                Mod.UILog.Debug?.Log($"Target: {target.DistinctId()} is a vehicle, using melee damage multipler: {multi}");
             }
             else if (target is Turret turret)
             {
                 multi = meleeWeapon.WeaponCategoryValue.TurretDamageMultiplier;
-                Mod.UILog.Debug?.Write($"Target: {turret.DistinctId()} is a turret, using melee damage multipler: {multi}");
+                Mod.UILog.Debug?.Log($"Target: {turret.DistinctId()} is a turret, using melee damage multipler: {multi}");
             }
 
             for (int i = 0; i < damage.Length; i++)
@@ -77,28 +77,28 @@ namespace CBTBehaviorsEnhanced.Helper
         {
             if (attacker == null || target == null)
             {
-                Mod.MeleeLog.Warn?.Write("Null attacker or target - cannot melee!");
+                Mod.MeleeLog.Warning?.Log("Null attacker or target - cannot melee!");
                 return new MeleeState();
             }
 
             Mech attackerMech = attacker as Mech;
             if (attackerMech == null)
             {
-                Mod.MeleeLog.Warn?.Write("Vehicles and buildings cannot melee!");
+                Mod.MeleeLog.Warning?.Log("Vehicles and buildings cannot melee!");
                 return new MeleeState();
             }
 
             AbstractActor targetActor = target as AbstractActor;
             if (targetActor == null)
             {
-                Mod.MeleeLog.Error?.Write("Target is not an abstractactor - must be building. Cannot melee!");
+                Mod.MeleeLog.Error?.Log("Target is not an abstractactor - must be building. Cannot melee!");
                 return new MeleeState();
             }
 
-            Mod.MeleeLog.Info?.Write($"Building melee state for attacker: {CombatantUtils.Label(attacker)} against target: {CombatantUtils.Label(target)}");
+            Mod.MeleeLog.Info?.Log($"Building melee state for attacker: {CombatantUtils.Label(attacker)} against target: {CombatantUtils.Label(target)}");
 
             MeleeState states = new MeleeState(attackerMech, attackPos, targetActor);
-            Mod.MeleeLog.Info?.Write($" - valid attacks => charge: {states.Charge.IsValid}  dfa: {states.DFA.IsValid}  kick: {states.Kick.IsValid}  " +
+            Mod.MeleeLog.Info?.Log($" - valid attacks => charge: {states.Charge.IsValid}  dfa: {states.DFA.IsValid}  kick: {states.Kick.IsValid}  " +
                 $"weapon: {states.PhysicalWeapon.IsValid}  punch: {states.Punch.IsValid}");
 
             return states;
