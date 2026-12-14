@@ -11,7 +11,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
         {
             if (!__runOriginal) return;
 
-            Mod.AILog.Info?.Write("CanMeleeHostileTargetsNode:Tick() invoked.");
+            Mod.AILog.Info?.Log("CanMeleeHostileTargetsNode:Tick() invoked.");
 
             if (!(__instance.unit is Mech))
             {
@@ -22,7 +22,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
             }
 
 
-            Mod.AILog.Info?.Write($"AI attacker: {__instance.unit.DistinctId()} has {__instance.unit.BehaviorTree.enemyUnits.Count} enemy units.");
+            Mod.AILog.Info?.Log($"AI attacker: {__instance.unit.DistinctId()} has {__instance.unit.BehaviorTree.enemyUnits.Count} enemy units.");
             for (int j = 0; j < __instance.unit.BehaviorTree.enemyUnits.Count; j++)
             {
                 ICombatant targetCombatant = __instance.unit.BehaviorTree.enemyUnits[j];
@@ -46,18 +46,18 @@ namespace CBTBehaviorsEnhanced.Patches.AI
 
                 if (__instance.unit.CanEngageTarget(targetCombatant))
                 {
-                    Mod.AILog.Info?.Write($"AI attacker: {__instance.unit.DistinctId()} can engage target: {targetCombatant.DistinctId()}, returning true nodeState.");
+                    Mod.AILog.Info?.Log($"AI attacker: {__instance.unit.DistinctId()} can engage target: {targetCombatant.DistinctId()}, returning true nodeState.");
                     __result = new BehaviorTreeResults(BehaviorNodeState.Success);
                     __runOriginal = false;
                     return;                    
                 }
                 else
                 {
-                    Mod.AILog.Info?.Write($"AI attacker: {__instance.unit.DistinctId()} can NOT engage target: {targetCombatant.DistinctId()}");
+                    Mod.AILog.Info?.Log($"AI attacker: {__instance.unit.DistinctId()} can NOT engage target: {targetCombatant.DistinctId()}");
                 }
             }
 
-            Mod.AILog.Info?.Write($"AI source: {__instance.unit.DistinctId()} could find no targets, skipping.");
+            Mod.AILog.Info?.Log($"AI source: {__instance.unit.DistinctId()} could find no targets, skipping.");
             // Fall through - couldn't find a single enemy unit we could attack, so skip
             __result = new BehaviorTreeResults(BehaviorNodeState.Failure);
 

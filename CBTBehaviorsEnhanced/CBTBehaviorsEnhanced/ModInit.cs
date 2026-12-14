@@ -2,6 +2,8 @@
 using CBTBehaviorsEnhanced.Patches.AI.InfluenceMap;
 using IRBTModUtils.CustomInfluenceMap;
 using IRBTModUtils.Logging;
+using HBS.Logging;
+using ModTek.Public;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -15,54 +17,44 @@ namespace CBTBehaviorsEnhanced
     {
 
         public const string HarmonyPackage = "us.frostraptor.CBTBehaviorsEnhanced";
-        public const string LogName = "cbt_behaviors_enhanced";
-        public const string LogLabel = "CBTBE";
 
-        public static DeferringLogger Log;
-        public static DeferringLogger HeatLog;
-        public static DeferringLogger MeleeLog;
-        public static DeferringLogger MeleeDamageLog;
-        public static DeferringLogger ActivationLog;
-        public static DeferringLogger HullBreachLog;
-        public static DeferringLogger MoveLog;
-        public static DeferringLogger AILog;
-        public static DeferringLogger UILog;
+        public static NullableLogger Log = NullableLogger.GetLogger("CBTBE", NullableLogger.TraceLogLevel);
+        public static NullableLogger HeatLog = NullableLogger.GetLogger("CBTBE-Heat", NullableLogger.TraceLogLevel);
+        public static NullableLogger MeleeLog = NullableLogger.GetLogger("CBTBE-Melee", NullableLogger.TraceLogLevel);
+        public static NullableLogger MeleeDamageLog = NullableLogger.GetLogger("CBTBE-MeleeDMG", NullableLogger.TraceLogLevel);
+        public static NullableLogger ActivationLog = NullableLogger.GetLogger("CBTBE-Activation", NullableLogger.TraceLogLevel);
+        public static NullableLogger HullBreachLog = NullableLogger.GetLogger("CBTBE-Breach", NullableLogger.TraceLogLevel);
+        public static NullableLogger MoveLog = NullableLogger.GetLogger("CBTBE-Move", NullableLogger.TraceLogLevel);
+        public static NullableLogger AILog = NullableLogger.GetLogger("CBTBE-AI", NullableLogger.TraceLogLevel);
+        public static NullableLogger UILog = NullableLogger.GetLogger("CBTBE-UI", NullableLogger.TraceLogLevel);
 
         public static string ModDir;
         public static ModConfig Config;
         public static ModText LocalizedText;
 
-        public static readonly Random Random = new Random();
+        public static readonly Random Random = new();
 
         public static void Init(string modDirectory, string settingsJSON)
         {
             ModDir = modDirectory;
+            Log.Debug?.Log($"ModDir is:{modDirectory}");
 
-            // Read the config
-            Exception settingsE = null;
             try
             {
-                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsJSON);
+                string settingsFile = Path.Combine(modDirectory, "settings.json");
+                using StreamReader reader = new(settingsFile);
+                string settingsText = reader.ReadToEnd();
+                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsText);
             }
             catch (Exception e)
             {
-                settingsE = e;
                 Mod.Config = new ModConfig();
+                Log.Warning?.Log($"Failed to read settings file!", e);
             }
             Mod.Config.InitUnsetValues();
 
-            Log = new DeferringLogger(modDirectory, LogName, LogLabel, Config.Debug, Config.Trace);
-            HeatLog = new DeferringLogger(modDirectory, LogName + "_heat", LogLabel, Config.Debug, Config.Trace);
-            MeleeLog = new DeferringLogger(modDirectory, LogName + "_melee", LogLabel, Config.Debug, Config.Trace);
-            MeleeDamageLog = new DeferringLogger(modDirectory, LogName + "_meleedamage", LogLabel, Config.Debug, Config.Trace);
-            ActivationLog = new DeferringLogger(modDirectory, LogName + "_activation", LogLabel, Config.Debug, Config.Trace);
-            HullBreachLog = new DeferringLogger(modDirectory, LogName + "_hullbreach", LogLabel, Config.Debug, Config.Trace);
-            AILog = new DeferringLogger(modDirectory, LogName + "_ai", LogLabel, Config.Debug, Config.Trace);
-            MoveLog = new DeferringLogger(modDirectory, LogName + "_move", LogLabel, Config.Debug, Config.Trace);
-            UILog = new DeferringLogger(modDirectory, LogName + "_ui", LogLabel, Config.Debug, Config.Trace);
-
             // Read localization
-            string localizationPath = Path.Combine(ModDir, "./mod_localized_text.json");
+            string localizationPath = Path.Combine(ModDir, "./localized_text.json");
             try
             {
                 string jsonS = File.ReadAllText(localizationPath);
@@ -71,27 +63,16 @@ namespace CBTBehaviorsEnhanced
             catch (Exception e)
             {
                 Mod.LocalizedText = new ModText();
-                Log.Error?.Write(e, $"Failed to read localizations from: {localizationPath} due to error!");
+                Log.Error?.Log($"Failed to read localizations from: {localizationPath} due to error!", e);
             }
             Mod.LocalizedText.InitUnsetValues();
 
             Assembly asm = Assembly.GetExecutingAssembly();
             FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
-            Log.Info?.Write($"File version: {fvi.FileVersion}");
+            Log.Info?.Log($"File version: {fvi.FileVersion}");
 
-            Log.Debug?.Write($"ModDir is:{modDirectory}");
-            Log.Debug?.Write($"mod.json settings are:({settingsJSON})");
             Mod.Config.LogConfig();
             Mod.LocalizedText.LogConfig();
-
-            if (settingsE != null)
-            {
-                Log.Info?.Write($"ERROR reading settings file! Error was: {settingsE}");
-            }
-            else
-            {
-                Log.Info?.Write($"INFO: No errors reading settings file.");
-            }
 
             // Initialize custom components
             CustomComponents.Registry.RegisterSimpleCustomComponents(Assembly.GetExecutingAssembly());
@@ -101,7 +82,7 @@ namespace CBTBehaviorsEnhanced
 
         public static void FinishedLoading(List<string> loadOrder)
         {
-            Mod.Log.Info?.Write("Invoking FinishedLoading");
+            Mod.Log.Info?.Log("==== ModInit::FinishedLoading invoked.");
 
             // Check for RolePlayer and use it's BehaviorVar link instead
             //InitRoleplayerLink();
@@ -110,13 +91,13 @@ namespace CBTBehaviorsEnhanced
             {
                 if (name.Equals("MechEngineer"))
                 {
-                    Mod.Log.Info?.Write($"Enabling MechEngineer functionality");
+                    Mod.Log.Info?.Log($"Enabling MechEngineer functionality");
                     ModState.MEIsLoaded = true;
                 }
 
                 if (name.Equals("IRBTModUtils", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    Mod.Log.Info?.Write($"Initializing IRBTModUtils movement feature modifiers.");
+                    Mod.Log.Info?.Log($"Initializing IRBTModUtils movement feature modifiers.");
                     List<IRBTModUtilMoveModifier> moveMods = new List<IRBTModUtilMoveModifier>()
                     {
                         new TTReset_MoveModifier(),
@@ -132,7 +113,7 @@ namespace CBTBehaviorsEnhanced
 
                 if (name.Equals("CleverGirl"))
                 {
-                    Mod.Log.Info?.Write($"Initializing CleverGirl extensions");
+                    Mod.Log.Info?.Log($"Initializing CleverGirl extensions");
                     List<CustomInfluenceMapPositionFactor> customPositionFactors = new List<CustomInfluenceMapPositionFactor>()
                     {
                         new PreferAvoidMeleeWhenOutTonned(),
@@ -156,18 +137,18 @@ namespace CBTBehaviorsEnhanced
         {
             try
             {
-                Mod.Log.Info?.Write(" -- Checking for RolePlayer and MechEngineer Integration -- ");
+                Mod.Log.Info?.Log(" -- Checking for RolePlayer and MechEngineer Integration -- ");
                 Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
                 foreach (Assembly assembly in assemblies)
                 {
-                    Mod.Log.Trace?.Write($"  -- found assembly : {assembly.FullName}");
+                    Mod.Log.Trace?.Log($"  -- found assembly : {assembly.FullName}");
                     if (assembly.FullName.StartsWith("RolePlayer"))
                     {
                         // Find the manager and pull it's singleton instance
                         Type managerType = assembly.GetType("RolePlayer.BehaviorVariableManager");
                         if (managerType == null)
                         {
-                            Mod.Log.Warn?.Write("  Failed to find RolePlayer.BehaviorVariableManager.getBehaviourVariable - RP behavior variables will be ignored!");
+                            Mod.Log.Warning?.Log("  Failed to find RolePlayer.BehaviorVariableManager.getBehaviourVariable - RP behavior variables will be ignored!");
                             continue;
                         }
 
@@ -175,7 +156,7 @@ namespace CBTBehaviorsEnhanced
                         ModState.RolePlayerBehaviorVarManager = instancePropertyType.GetValue(null);
                         if (ModState.RolePlayerBehaviorVarManager == null)
                         {
-                            Mod.Log.Warn?.Write("  Failed to get RolePlayer.BehaviorVariableManager instance!");
+                            Mod.Log.Warning?.Log("  Failed to get RolePlayer.BehaviorVariableManager instance!");
                             continue;
                         }
 
@@ -183,17 +164,17 @@ namespace CBTBehaviorsEnhanced
                         ModState.RolePlayerGetBehaviorVar = managerType.GetMethod("getBehaviourVariable", new Type[] { typeof(AbstractActor), typeof(BehaviorVariableName) });
 
                         if (ModState.RolePlayerGetBehaviorVar != null)
-                            Mod.Log.Info?.Write("  Successfully linked with RolePlayer");
+                            Mod.Log.Info?.Log("  Successfully linked with RolePlayer");
                         else
-                            Mod.Log.Warn?.Write("  Failed to find RolePlayer.BehaviorVariableManager.getBehaviourVariable - RP behavior variables will be ignored!");
+                            Mod.Log.Warning?.Log("  Failed to find RolePlayer.BehaviorVariableManager.getBehaviourVariable - RP behavior variables will be ignored!");
 
                     }
                 }
-                Mod.Log.Info?.Write(" -- Done");
+                Mod.Log.Info?.Log(" -- Done");
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Error trying to find RolePlayer and ME types!");
+                Mod.Log.Error?.Log("Error trying to find RolePlayer and ME types!", e);
             }
         }
     }

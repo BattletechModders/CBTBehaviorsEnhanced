@@ -20,39 +20,39 @@ namespace CBTBehaviorsEnhanced.Patches.AI
 
                 // Check to see if we will shutdown
                 bool passedStartupCheck = CheckHelper.DidCheckPassThreshold(Mod.Config.Heat.Shutdown, futureHeat, mech, heatCheck, ModText.FT_Check_Startup);
-                Mod.Log.Info?.Write($"AI unit {CombatantUtils.Label(mech)} heatCheck: {heatCheck} vs. futureHeat: {futureHeat} " +
+                Mod.Log.Info?.Log($"AI unit {CombatantUtils.Label(mech)} heatCheck: {heatCheck} vs. futureHeat: {futureHeat} " +
                     $"(from currentHeat: {mech.CurrentHeat} - sinking: {mech.AdjustedHeatsinkCapacity}) => passed: {passedStartupCheck}");
 
                 if (!passedStartupCheck)
                 {
-                    Mod.Log.Info?.Write($" -- shutdown check failed, forcing it to remain shutdown.");
+                    Mod.Log.Info?.Log($" -- shutdown check failed, forcing it to remain shutdown.");
                     BehaviorTreeResults newResult = new BehaviorTreeResults(BehaviorNodeState.Failure);
                     newResult.orderInfo = new OrderInfo(OrderType.Stand);
                     __result = newResult;
 
                     float injuryCheckMod = mech.StatCollection.GetValue<float>(ModStats.InjuryCheckMod);
-                    Mod.HeatLog.Debug?.Write($"  -- injuryCheck = skill: {heatCheck} + mod: {injuryCheckMod}");
+                    Mod.HeatLog.Debug?.Log($"  -- injuryCheck = skill: {heatCheck} + mod: {injuryCheckMod}");
                     bool failedInjuryCheck = CheckHelper.ResolvePilotInjuryCheck(mech, futureHeat, -1, -1, heatCheck + injuryCheckMod);
-                    if (failedInjuryCheck) Mod.Log.Info?.Write("  -- unit did not pass injury check!");
+                    if (failedInjuryCheck) Mod.Log.Info?.Log("  -- unit did not pass injury check!");
 
                     float systemCheckMod = mech.StatCollection.GetValue<float>(ModStats.SystemFailureCheckMod);
-                    Mod.HeatLog.Debug?.Write($"  -- systemFailureCheck = skill: {heatCheck} + mod: {systemCheckMod}");
+                    Mod.HeatLog.Debug?.Log($"  -- systemFailureCheck = skill: {heatCheck} + mod: {systemCheckMod}");
                     bool failedSystemFailureCheck = CheckHelper.ResolveSystemFailureCheck(mech, futureHeat, -1, heatCheck + systemCheckMod);
-                    if (failedSystemFailureCheck) Mod.Log.Info?.Write("  -- unit did not pass system failure check!");
+                    if (failedSystemFailureCheck) Mod.Log.Info?.Log("  -- unit did not pass system failure check!");
 
                     float ammoCheckMod = mech.StatCollection.GetValue<float>(ModStats.AmmoCheckMod);
-                    Mod.HeatLog.Debug?.Write($"  -- ammoCheck = skill: {heatCheck} + mod: {ammoCheckMod}");
+                    Mod.HeatLog.Debug?.Log($"  -- ammoCheck = skill: {heatCheck} + mod: {ammoCheckMod}");
                     bool failedAmmoCheck = CheckHelper.ResolveRegularAmmoCheck(mech, futureHeat, -1, heatCheck + ammoCheckMod);
-                    if (failedAmmoCheck) Mod.Log.Info?.Write("  -- unit did not pass ammo explosion check!");
+                    if (failedAmmoCheck) Mod.Log.Info?.Log("  -- unit did not pass ammo explosion check!");
 
                     bool failedVolatileAmmoCheck = CheckHelper.ResolveVolatileAmmoCheck(mech, futureHeat, -1, heatCheck + ammoCheckMod);
-                    if (failedVolatileAmmoCheck) Mod.Log.Info?.Write("  -- unit did not pass volatile ammo explosion check!");
+                    if (failedVolatileAmmoCheck) Mod.Log.Info?.Log("  -- unit did not pass volatile ammo explosion check!");
 
                     QuipHelper.PublishQuip(mech, Mod.LocalizedText.Quips.Startup);
                 }
                 else
                 {
-                    Mod.Log.Info?.Write($" -- shutdown check passed, starting up normally.");
+                    Mod.Log.Info?.Log($" -- shutdown check passed, starting up normally.");
                 }
 
             }

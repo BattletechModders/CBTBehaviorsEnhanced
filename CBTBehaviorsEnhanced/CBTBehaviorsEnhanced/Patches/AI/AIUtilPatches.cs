@@ -26,21 +26,21 @@ namespace CBTBehaviorsEnhanced.Patches.AI
             AbstractActor targetActor = target as AbstractActor;
             Mech targetMech = target as Mech;
 
-            Mod.AILog.Info?.Write("AITUIL_EDFA - entered.");
+            Mod.AILog.Info?.Log("AITUIL_EDFA - entered.");
 
             if (attackingMech == null || targetActor == null) return; // Nothing to do
             if (attackType == AttackType.Shooting || attackType == AttackType.None || attackType == AttackType.Count) return; // nothing to do
 
             try
             {
-                Mod.AILog.Info?.Write($"=== Calculating expectedDamage for {attackingMech.DistinctId()} melee attack " +
+                Mod.AILog.Info?.Log($"=== Calculating expectedDamage for {attackingMech.DistinctId()} melee attack " +
                     $"from position: {attackPosition} against target: {target.DistinctId()} at position: {targetPosition}");
-                Mod.AILog.Info?.Write($"  useRevengeBonus: {useRevengeBonus}");
-                Mod.AILog.Info?.Write($"  --- weaponList:");
+                Mod.AILog.Info?.Log($"  useRevengeBonus: {useRevengeBonus}");
+                Mod.AILog.Info?.Log($"  --- weaponList:");
                 if (weaponList != null)
                 {
                     foreach (Weapon weapon in weaponList)
-                        Mod.AILog.Info?.Write($"      {weapon?.UIName}");
+                        Mod.AILog.Info?.Log($"      {weapon?.UIName}");
                 }
 
                 bool modifyAttack = false;
@@ -51,7 +51,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
                 bool isMelee = false;
                 if (attackType == AttackType.Melee && attackingMech?.Pathing?.GetMeleeDestsForTarget(targetActor)?.Count > 0)
                 {
-                    Mod.AILog.Info?.Write($"Modifying {attackingMech.DistinctId()}'s melee attack damage for utility");
+                    Mod.AILog.Info?.Log($"Modifying {attackingMech.DistinctId()}'s melee attack damage for utility");
 
                     // Create melee options
                     MeleeState meleeState = ModState.AddorUpdateMeleeState(attackingMech, attackPosition, targetActor);
@@ -72,7 +72,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
                 bool isDFA = false;
                 if (attackType == AttackType.DeathFromAbove && attackingMech?.JumpPathing?.GetDFADestsForTarget(targetActor)?.Count > 0)
                 {
-                    Mod.AILog.Info?.Write($"Modifying {attackingMech.DistinctId()}'s DFA attack damage for utility");
+                    Mod.AILog.Info?.Log($"Modifying {attackingMech.DistinctId()}'s DFA attack damage for utility");
 
                     // Create melee options
                     MeleeState meleeState = ModState.AddorUpdateMeleeState(attackingMech, attackPosition, targetActor);
@@ -92,7 +92,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
 
                 if (modifyAttack && meleeAttack == null || !meleeAttack.IsValid)
                 {
-                    Mod.AILog.Info?.Write($"Failed to find a valid melee state, marking melee weapons as 1 damage.");
+                    Mod.AILog.Info?.Log($"Failed to find a valid melee state, marking melee weapons as 1 damage.");
                     meleeWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_DamagePerShot, 0);
                     meleeWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_Instability, 0);
                     return;
@@ -100,10 +100,10 @@ namespace CBTBehaviorsEnhanced.Patches.AI
 
                 if (modifyAttack && meleeAttack != null && meleeAttack.IsValid)
                 {
-                    Mod.AILog.Info?.Write($"Evaluating utility against state: {meleeAttack.Label}");
+                    Mod.AILog.Info?.Log($"Evaluating utility against state: {meleeAttack.Label}");
                     // Set the DFA weapon's damage to our expected damage
                     float totalDamage = meleeAttack.TargetDamageClusters.Sum();
-                    Mod.AILog.Info?.Write($" - totalDamage: {totalDamage}");
+                    Mod.AILog.Info?.Log($" - totalDamage: {totalDamage}");
 
                     // Check to see if the attack will unsteady a target
                     float evasionBreakUtility = 0f;
@@ -113,7 +113,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
                     {
                         // Target will lose their evasion pips
                         evasionBreakUtility = targetMech.EvasivePipsCurrent * Mod.Config.Melee.AI.EvasionPipRemovedUtility;
-                        Mod.AILog.Info?.Write($"  Adding {evasionBreakUtility} virtual damage to EV from " +
+                        Mod.AILog.Info?.Log($"  Adding {evasionBreakUtility} virtual damage to EV from " +
                             $"evasivePips: {targetMech.EvasivePipsCurrent} x bonusDamagePerPip: {Mod.Config.Melee.AI.EvasionPipRemovedUtility}");
                     }
 
@@ -125,7 +125,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
                         if (AttackHelper.WillInjuriesKillTarget(targetMech, 1))
                         {
                             knockdownUtility = centerTorsoArmorAndStructure * Mod.Config.Melee.AI.PilotInjuryMultiUtility;
-                            Mod.AILog.Info?.Write($"  Adding {knockdownUtility} virtual damage to EV from " +
+                            Mod.AILog.Info?.Log($"  Adding {knockdownUtility} virtual damage to EV from " +
                                 $"centerTorsoArmorAndStructure: {centerTorsoArmorAndStructure} x injuryMultiUtility: {Mod.Config.Melee.AI.PilotInjuryMultiUtility}");
                         }
                         else
@@ -133,7 +133,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
                             // Attack won't kill, so only apply a fraction equal to the totalHeath 
                             float injuryFraction = (targetMech.pilot.TotalHealth - 1) - (targetMech.pilot.Injuries + 1);
                             knockdownUtility = (centerTorsoArmorAndStructure * Mod.Config.Melee.AI.PilotInjuryMultiUtility) / injuryFraction;
-                            Mod.AILog.Info?.Write($"  Adding {knockdownUtility} virtual damage to EV from " +
+                            Mod.AILog.Info?.Log($"  Adding {knockdownUtility} virtual damage to EV from " +
                                 $"(centerTorsoArmorAndStructure: {centerTorsoArmorAndStructure} x injuryMultiUtility: {Mod.Config.Melee.AI.PilotInjuryMultiUtility}) " +
                                 $"/ injuryFraction: {injuryFraction}");
                         }
@@ -150,7 +150,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
                     {
                         // TODO: Should evaluate chance to hit, and apply these partial damage based upon success chances
                         selfEvasionDamage = normedNewPips * Mod.Config.Melee.AI.EvasionPipLostUtility;
-                        Mod.AILog.Info?.Write($"  Reducing virtual damage by {selfEvasionDamage} due to potential loss of {normedNewPips} pips.");
+                        Mod.AILog.Info?.Log($"  Reducing virtual damage by {selfEvasionDamage} due to potential loss of {normedNewPips} pips.");
                     }
 
                     // Check to see how much damage the attacker will take
@@ -158,28 +158,28 @@ namespace CBTBehaviorsEnhanced.Patches.AI
                     if (meleeAttack.AttackerDamageClusters.Length > 0)
                     {
                         selfDamage = meleeAttack.AttackerDamageClusters.Sum();
-                        Mod.AILog.Info?.Write($"  Reducing virtual damage by {selfDamage} due to attacker damage on attack.");
+                        Mod.AILog.Info?.Log($"  Reducing virtual damage by {selfDamage} due to attacker damage on attack.");
                     }
 
                     float virtualDamage = totalDamage + evasionBreakUtility + knockdownUtility - selfEvasionDamage - selfDamage;
-                    Mod.AILog.Info?.Write($"  Virtual damage calculated as {virtualDamage} = " +
+                    Mod.AILog.Info?.Log($"  Virtual damage calculated as {virtualDamage} = " +
                         $"totalDamage: {totalDamage} + evasionBreakUtility: {evasionBreakUtility} + knockdownUtility: {knockdownUtility}" +
                         $" - selfDamage: {selfDamage} - selfEvasionDamage: {selfEvasionDamage}");
 
-                    Mod.AILog.Info?.Write($"Setting weapon: {meleeWeapon.UIName} to virtual damage: {virtualDamage} for EV calculation");
+                    Mod.AILog.Info?.Log($"Setting weapon: {meleeWeapon.UIName} to virtual damage: {virtualDamage} for EV calculation");
                     meleeWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_DamagePerShot, virtualDamage);
                     meleeWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_Instability, 0);
 
-                    Mod.AILog.Info?.Write($"=== Done modifying attack!");
+                    Mod.AILog.Info?.Log($"=== Done modifying attack!");
                 }
                 else
                 {
-                    Mod.AILog.Debug?.Write($"Attack is not melee {modifyAttack}, or melee state is invalid or null. I assume the normal AI will prevent action.");
+                    Mod.AILog.Debug?.Log($"Attack is not melee {modifyAttack}, or melee state is invalid or null. I assume the normal AI will prevent action.");
                 }
             }
             catch (Exception e)
             {
-                Mod.AILog.Error?.Write(e, $"Failed to calculate melee damage for {unit.DistinctId()} using attackType {attackType} due to error!");
+                Mod.AILog.Error?.Log($"Failed to calculate melee damage for {unit.DistinctId()} using attackType {attackType} due to error!", e);
             }
         }
 
@@ -187,7 +187,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
             ICombatant target, Vector3 attackPosition, Vector3 targetPosition, bool useRevengeBonus,
             AbstractActor unitForBVContext, float __result)
         {
-            Mod.AILog.Info?.Write($"=== Expected damage of: {__result} for attacker {unit.DistinctId()} using attackType: " +
+            Mod.AILog.Info?.Log($"=== Expected damage of: {__result} for attacker {unit.DistinctId()} using attackType: " +
                 $"{attackType} versus target: {target.DistinctId()}");
         }
     }
@@ -202,7 +202,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
 
             float heatCheckMod = mech.HeatCheckMod(Mod.Config.SkillChecks.ModPerPointOfGuts);
             float bhvarAcceptableHeatFraction = UnitHelper.GetBehaviorVariableValue(mech.BehaviorTree, BehaviorVariableName.Float_AcceptableHeatLevel).FloatVal;
-            Mod.AILog.Info?.Write($"== Unit: {mech.DistinctId()} has heatCheckMod: {heatCheckMod}  heatRiskRatio: {bhvarAcceptableHeatFraction}  currentHeat: {mech.CurrentHeat}");
+            Mod.AILog.Info?.Log($"== Unit: {mech.DistinctId()} has heatCheckMod: {heatCheckMod}  heatRiskRatio: {bhvarAcceptableHeatFraction}  currentHeat: {mech.CurrentHeat}");
 
             int acceptableHeatFromVolatileAmmo = mech.AcceptableHeatForAIFromVolatileAmmo(heatCheckMod, bhvarAcceptableHeatFraction);
             int acceptableHeatFromRegularAmmo = mech.AcceptableHeatForAIFromRegularAmmo(heatCheckMod, bhvarAcceptableHeatFraction);
@@ -212,7 +212,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
             acceptableHeats.Sort();
 
             __result = acceptableHeats.First<int>();
-            Mod.AILog.Info?.Write($"  using lowest acceptable heat value of: {__result}");
+            Mod.AILog.Info?.Log($"  using lowest acceptable heat value of: {__result}");
             
             __runOriginal = false;
         }

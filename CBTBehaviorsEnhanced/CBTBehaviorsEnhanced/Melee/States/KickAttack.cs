@@ -23,7 +23,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         public KickAttack(MeleeState state) : base(state)
         {
-            Mod.MeleeLog.Info?.Write($"Building KICK state for attacker: {CombatantUtils.Label(state.attacker)} @ attackPos: {state.attackPos} vs. target: {CombatantUtils.Label(state.target)}");
+            Mod.MeleeLog.Info?.Log($"Building KICK state for attacker: {CombatantUtils.Label(state.attacker)} @ attackPos: {state.attackPos} vs. target: {CombatantUtils.Label(state.target)}");
 
             this.Label = Mod.LocalizedText.Labels[ModText.LT_Label_Melee_Type_Kick];
             this.IsValid = ValidateAttack(state.attacker, state.target, state.validAnimations, state.skipValidatePathing);
@@ -55,19 +55,19 @@ namespace CBTBehaviorsEnhanced.MeleeStates
         {
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_NeverMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} disallowed as it can never be used in melee");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} disallowed as it can never be used in melee");
                 return false;
             }
 
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_AlwaysMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} marked with AlwaysMelee category, force-enabling");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} marked with AlwaysMelee category, force-enabling");
                 return true;
             }
 
             if (weapon.Location == (int)ChassisLocations.LeftLeg || weapon.Location == (int)ChassisLocations.RightLeg)
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} disallowed for kick because it is in the legs.");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} disallowed for kick because it is in the legs.");
                 return false;
             }
 
@@ -79,31 +79,31 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             ActorMeleeCondition meleeCondition = ModState.GetMeleeCondition(attacker);
             if (!meleeCondition.CanKick())
             {
-                Mod.MeleeLog.Info?.Write($"Attacker cannot kick, skipping.");
+                Mod.MeleeLog.Info?.Log($"Attacker cannot kick, skipping.");
                 return false;
             }
 
             // If neither kick (mech) or stomp (vehicle) - we're not a valid attack.
             if (!validAnimations.Contains(MeleeAttackType.Kick) && !validAnimations.Contains(MeleeAttackType.Stomp))
             {
-                Mod.MeleeLog.Info?.Write("Animations do not include a kick or stomp, cannot kick.");
+                Mod.MeleeLog.Info?.Log("Animations do not include a kick or stomp, cannot kick.");
                 return false;
             }
 
             if (target.UnaffectedPathing())
             {
-                Mod.MeleeLog.Info?.Write($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
+                Mod.MeleeLog.Info?.Log($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
                 return false;
             }
 
             // If distance > walkSpeed, disable kick/physical weapon/punch            
             if (!skipValidatePathing && !state.HasWalkAttackNodes)
             {
-                Mod.MeleeLog.Info?.Write($"No walking nodes found for melee attack!");
+                Mod.MeleeLog.Info?.Log($"No walking nodes found for melee attack!");
                 return false;
             }
 
-            Mod.MeleeLog.Info?.Write("KICK ATTACK validated");
+            Mod.MeleeLog.Info?.Log("KICK ATTACK validated");
             return true;
         }
 
@@ -159,7 +159,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         private void CalculateDamages(Mech attacker, AbstractActor target)
         {
-            Mod.MeleeLog.Info?.Write($"Calculating KICK damage for attacker: {CombatantUtils.Label(attacker)} @ {attacker.tonnage} tons " +
+            Mod.MeleeLog.Info?.Log($"Calculating KICK damage for attacker: {CombatantUtils.Label(attacker)} @ {attacker.tonnage} tons " +
                 $"vs. target: {CombatantUtils.Label(target)}");
 
             float damage = attacker.KickDamage();
@@ -174,12 +174,12 @@ namespace CBTBehaviorsEnhanced.MeleeStates
                 sb.Append(cluster);
                 sb.Append(", ");
             }
-            Mod.MeleeLog.Info?.Write(sb.ToString());
+            Mod.MeleeLog.Info?.Log(sb.ToString());
         }
 
         private void CalculateInstability(Mech attacker, AbstractActor target)
         {
-            Mod.MeleeLog.Info?.Write($"Calculating KICK instability for attacker: {CombatantUtils.Label(attacker)} @ {attacker.tonnage} tons " +
+            Mod.MeleeLog.Info?.Log($"Calculating KICK instability for attacker: {CombatantUtils.Label(attacker)} @ {attacker.tonnage} tons " +
                 $"vs. target: {CombatantUtils.Label(target)}");
 
             float instab = attacker.KickInstability();

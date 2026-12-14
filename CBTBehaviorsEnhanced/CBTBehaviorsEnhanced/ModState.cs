@@ -50,7 +50,7 @@ namespace CBTBehaviorsEnhanced
         public static void Reset()
         {
 
-            Mod.Log.Info?.Write($"RESETTING MOD STATE!");
+            Mod.Log.Info?.Log($"RESETTING MOD STATE!");
 
             // Melee weapon state
             meleeStates.Clear();
@@ -101,7 +101,7 @@ namespace CBTBehaviorsEnhanced
             imaginaryWeapons.TryGetValue(attacker.DistinctId(), out weapons);
             if (weapons.melee == null && weapons.dfa == null)
             {
-                Mod.MeleeLog.Info?.Write($"Creating faked weapons for actor: {attacker.DistinctId()}");
+                Mod.MeleeLog.Info?.Log($"Creating faked weapons for actor: {attacker.DistinctId()}");
                 if (attacker.MeleeWeapon != null)
                 {
                     weapons.melee = new Weapon(attacker, SharedState.Combat, attacker.MeleeWeapon.mechComponentRef, "CBTBE_FAKE_MELEE");
@@ -111,7 +111,7 @@ namespace CBTBehaviorsEnhanced
                     weapons.melee.InitGameRep(attacker.MeleeWeapon.baseComponentRef.prefabName,
                         attacker.GetAttachTransform(attacker.MeleeWeapon.mechComponentRef.MountedLocation),
                         attacker.LogDisplayName);
-                    Mod.MeleeLog.Info?.Write($"  -- created melee weapon");
+                    Mod.MeleeLog.Info?.Log($"  -- created melee weapon");
                 }
 
                 if (attacker.DFAWeapon != null)
@@ -122,7 +122,7 @@ namespace CBTBehaviorsEnhanced
                     weapons.dfa.InitGameRep(attacker.DFAWeapon.baseComponentRef.prefabName,
                         attacker.GetAttachTransform(attacker.DFAWeapon.mechComponentRef.MountedLocation),
                         attacker.LogDisplayName);
-                    Mod.MeleeLog.Info?.Write($"  -- created DFA weapon");
+                    Mod.MeleeLog.Info?.Log($"  -- created DFA weapon");
                 }
                 imaginaryWeapons[attacker.DistinctId()] = weapons;
             }
@@ -175,7 +175,7 @@ namespace CBTBehaviorsEnhanced
                 // Add workflow
                 positionDict = new Dictionary<Vector3, MeleeState>();
                 meleeStates[attacker.DistinctId()] = positionDict;
-                Mod.MeleeLog.Info?.Write($"Created meleeState for attacker: {attacker.DistinctId()} at pos: {attackPos}");
+                Mod.MeleeLog.Info?.Log($"Created meleeState for attacker: {attacker.DistinctId()} at pos: {attackPos}");
             }
             positionDict[attackPos] = state;
 
@@ -195,7 +195,7 @@ namespace CBTBehaviorsEnhanced
             // Selected attack dict
             selectedAttack[actor.DistinctId()] = null;
 
-            Mod.MeleeLog.Info?.Write($"Invalidated meleeStates for actor: {actor.DistinctId()}");
+            Mod.MeleeLog.Info?.Log($"Invalidated meleeStates for actor: {actor.DistinctId()}");
         }
 
         // == MELEE CONDITION CACHE FUNCTION ==

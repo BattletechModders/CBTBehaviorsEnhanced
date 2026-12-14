@@ -17,7 +17,7 @@ namespace CBTBehaviorsEnhanced.Helper
             CastDef castDef = Coordinator.CreateCast(source);
             DialogueContent content = Coordinator.BuildDialogueContent(castDef, localizedQuip, Color.white);
 
-            Mod.Log.Info?.Write($"Publishing quip: {localizedQuip} with portrait: {castDef.defaultEmotePortrait.portraitAssetPath}");
+            Mod.Log.Info?.Log($"Publishing quip: {localizedQuip} with portrait: {castDef.defaultEmotePortrait.portraitAssetPath}");
             source.Combat.MessageCenter.PublishMessage(new CustomDialogMessage(source, content, 3));
 
         }

@@ -33,11 +33,11 @@ namespace CBTBehaviorsEnhanced.Melee
                 MeleeAttack selectedAttack = ModState.GetSelectedAttack(mech);
                 if (selectedAttack == null)
                 {
-                    Mod.MeleeLog.Warn?.Write($"Melee sequence {__instance.SequenceGUID} has no pre-selected attack state, will have to autoselected. Let Frost know as this should not happen!");
+                    Mod.MeleeLog.Warning?.Log($"Melee sequence {__instance.SequenceGUID} has no pre-selected attack state, will have to autoselected. Let Frost know as this should not happen!");
                     MeleeState meleeState = ModState.AddorUpdateMeleeState(mech, desiredMeleePosition, meleeTarget as AbstractActor);
                     if (meleeState == null)
                     {
-                        Mod.Log.Error?.Write($"Could not build melee state for selected melee attack - this should NEVER happen!");
+                        Mod.Log.Error?.Log($"Could not build melee state for selected melee attack - this should NEVER happen!");
                         return;
                     }
                     selectedAttack = meleeState.GetHighestDamageAttackForUI();
@@ -45,7 +45,7 @@ namespace CBTBehaviorsEnhanced.Melee
 
                 if (selectedAttack == null || !selectedAttack.IsValid)
                 {
-                    Mod.Log.Error?.Write($"Could not select a valid attack for the selected sequence - this should NEVER happen!");
+                    Mod.Log.Error?.Log($"Could not select a valid attack for the selected sequence - this should NEVER happen!");
                     return;
                 }
 
@@ -61,26 +61,26 @@ namespace CBTBehaviorsEnhanced.Melee
                     sb.Append(weapon.UIName);
                     sb.Append(",");
                 }
-                Mod.MeleeLog.Info?.Write($"  -- Initial requested weapons: {sb}");
+                Mod.MeleeLog.Info?.Log($"  -- Initial requested weapons: {sb}");
 
                 // Modify the owning mech melee weapon to do the 'first' hit - but apply stab damage later
                 float targetDamage = selectedAttack.TargetDamageClusters?.Length > 0 ?
                     selectedAttack.TargetDamageClusters[0] : 0;
                 __instance.OwningMech.MeleeWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_DamagePerShot, targetDamage);
                 __instance.OwningMech.MeleeWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_Instability, 0);
-                Mod.MeleeLog.Info?.Write($"For {CombatantUtils.Label(__instance.OwningMech)} set melee weapon damage: {targetDamage} and instability: {selectedAttack.TargetInstability}");
+                Mod.MeleeLog.Info?.Log($"For {CombatantUtils.Label(__instance.OwningMech)} set melee weapon damage: {targetDamage} and instability: {selectedAttack.TargetInstability}");
                 // Associate the melee weapon itself with the CU special hit tables for unique tables (vtols, etc)
 
                 // Make sure we use the targets's damage table
                 ModState.ForceDamageTable = selectedAttack.TargetTable;
                 __instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).SetValue<string>($"CBTBE_MELEE_{ModState.ForceDamageTable}");
-                Mod.MeleeLog.Debug?.Write($" -- Weapon: {__instance.OwningMech.MeleeWeapon.UIName} is allowed. HitTable:{__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}");
+                Mod.MeleeLog.Debug?.Log($" -- Weapon: {__instance.OwningMech.MeleeWeapon.UIName} is allowed. HitTable:{__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}");
 
                 isValid = true;
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, $"Failed to initialize Melee sequence {__instance.SequenceGUID}!");
+                Mod.Log.Error?.Log($"Failed to initialize Melee sequence {__instance.SequenceGUID}!", e);
             }
         }
     }
@@ -104,14 +104,14 @@ namespace CBTBehaviorsEnhanced.Melee
 
             if (!MechMeleeSequence_ctor.isValid)
             {
-                Mod.MeleeLog.Info?.Write($"  -- Invalid sequence in OnAdded, skipping!");
+                Mod.MeleeLog.Info?.Log($"  -- Invalid sequence in OnAdded, skipping!");
 
                 __instance.MeleeTarget = null;
                 __instance.OrdersAreComplete = true;
                 return;
             }
 
-            Mod.MeleeLog.Info?.Write($"MeleeSequence added for " +
+            Mod.MeleeLog.Info?.Log($"MeleeSequence added for " +
                 $"attacker: {__instance.OwningMech.DistinctId()} from pos: {__instance.DesiredMeleePosition} " +
                 $"against target: {__instance.MeleeTarget.DistinctId()} at pos: {__instance.MeleeTarget.CurrentPosition}");
 
@@ -127,7 +127,7 @@ namespace CBTBehaviorsEnhanced.Melee
             if (!__runOriginal) return;
 
             // TODO: If this happens before the above... need to grab the selected melee type from state
-            Mod.MeleeLog.Info?.Write($"Setting current melee animation to: {__instance.selectedMeleeType} and weapon to: {__instance.OwningMech.MeleeWeapon.UIName}");
+            Mod.MeleeLog.Info?.Log($"Setting current melee animation to: {__instance.selectedMeleeType} and weapon to: {__instance.OwningMech.MeleeWeapon.UIName}");
 
             (MeleeAttack meleeAttack, Weapon fakeWeapon) seqState = ModState.GetMeleeSequenceState(__instance.SequenceGUID);
             if (seqState.meleeAttack != null)
@@ -137,18 +137,18 @@ namespace CBTBehaviorsEnhanced.Melee
                 //    seqState.meleeAttack.TargetDamageClusters[0] : 0;
                 //__instance.OwningMech.MeleeWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_DamagePerShot, targetDamage);
                 //__instance.OwningMech.MeleeWeapon.StatCollection.Set<float>(ModStats.HBS_Weapon_Instability, 0);
-                //Mod.MeleeLog.Info?.Write($"For {CombatantUtils.Label(__instance.OwningMech)} set melee weapon damage: {targetDamage} and instability: {seqState.meleeAttack.TargetInstability}");
+                //Mod.MeleeLog.Info?.Log($"For {CombatantUtils.Label(__instance.OwningMech)} set melee weapon damage: {targetDamage} and instability: {seqState.meleeAttack.TargetInstability}");
                 //// Associate the melee weapon itself with the CU special hit tables for unique tables (vtols, etc)
 
                 //// Make sure we use the targets's damage table
                 //ModState.ForceDamageTable = seqState.meleeAttack.TargetTable;
                 //__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).SetValue<string>($"CBTBE_MELEE_{ModState.ForceDamageTable}");
-                //Mod.MeleeLog.Debug?.Write($" -- Weapon: {__instance.OwningMech.MeleeWeapon.UIName} is allowed. HitTable:{__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}");
+                //Mod.MeleeLog.Debug?.Log($" -- Weapon: {__instance.OwningMech.MeleeWeapon.UIName} is allowed. HitTable:{__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}");
 
                 // Filter any weapons from requested weapons. This works because BuildMeleeDirectorSequence is called immediately before BuildWeaponDirectorSequence
                 if (Mod.Config.Melee.FilterCanUseInMeleeWeaponsByAttack)
                 {
-                    Mod.MeleeLog.Debug?.Write($"Filtering melee weapons by attack type: {seqState.meleeAttack.Label}");
+                    Mod.MeleeLog.Debug?.Log($"Filtering melee weapons by attack type: {seqState.meleeAttack.Label}");
                     List<Weapon> allowedWeapons = new List<Weapon>();
                     foreach (Weapon weapon in __instance.requestedWeapons)
                     {
@@ -157,14 +157,14 @@ namespace CBTBehaviorsEnhanced.Melee
                             allowedWeapons.Add(weapon);
                             // Associate the weapon with the CU special hit tables for unique tables (vtols, etc)
                             //weapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).SetValue<string>($"CBTBE_MELEE_{ModState.ForceDamageTable}");
-                            Mod.MeleeLog.Debug?.Write($" -- Weapon: {weapon.UIName} is allowed. HitTable:{weapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}");
+                            Mod.MeleeLog.Debug?.Log($" -- Weapon: {weapon.UIName} is allowed. HitTable:{weapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}");
                         }
                         else
                         {
-                            Mod.MeleeLog.Debug?.Write($" -- Weapon: {weapon.UIName} cannot be used");
+                            Mod.MeleeLog.Debug?.Log($" -- Weapon: {weapon.UIName} cannot be used");
                         }
                     }
-                    Mod.MeleeLog.Debug?.Write($"  -- After filtering {allowedWeapons.Count} weapons will be used.");
+                    Mod.MeleeLog.Debug?.Log($"  -- After filtering {allowedWeapons.Count} weapons will be used.");
 
                     __instance.requestedWeapons.Clear();
                     __instance.requestedWeapons.AddRange(allowedWeapons);
@@ -187,7 +187,7 @@ namespace CBTBehaviorsEnhanced.Melee
             if (seqState.meleeAttack != null && seqState.meleeAttack.AttackerInstability != 0 && __instance.OwningMech.isHasStability())
             {
 
-                Mod.MeleeLog.Info?.Write($" -- Adding {seqState.meleeAttack.AttackerInstability} absolute instability to attacker.");
+                Mod.MeleeLog.Info?.Log($" -- Adding {seqState.meleeAttack.AttackerInstability} absolute instability to attacker.");
                 __instance.OwningMech.AddAbsoluteInstability(seqState.meleeAttack.AttackerInstability, StabilityChangeSource.Attack, "-1");
             }
         }
@@ -234,10 +234,10 @@ namespace CBTBehaviorsEnhanced.Melee
         {
             if (!__runOriginal) return;
 
-            Mod.MeleeLog.Trace?.Write("MMS:OMC entered.");
+            Mod.MeleeLog.Trace?.Log("MMS:OMC entered.");
 
             AttackCompleteMessage attackCompleteMessage = message as AttackCompleteMessage;
-            Mod.MeleeLog.Info?.Write($"== Resolving cluster damage, instability, and unsteady on melee attacker: {CombatantUtils.Label(__instance.OwningMech)} and target: {CombatantUtils.Label(__instance.MeleeTarget)}.");
+            Mod.MeleeLog.Info?.Log($"== Resolving cluster damage, instability, and unsteady on melee attacker: {CombatantUtils.Label(__instance.OwningMech)} and target: {CombatantUtils.Label(__instance.MeleeTarget)}.");
             (MeleeAttack meleeAttack, Weapon fakeWeapon) seqState = ModState.GetMeleeSequenceState(__instance.SequenceGUID);
 
             if (attackCompleteMessage.stackItemUID == __instance.meleeSequence.SequenceGUID && seqState.meleeAttack != null)
@@ -249,11 +249,11 @@ namespace CBTBehaviorsEnhanced.Melee
                     if (!attackSequence.attackCompletelyMissed)
                     {
                         targetWasHit = true;
-                        Mod.MeleeLog.Info?.Write($" -- AttackSequence: {attackSequence.stackItemUID} hit the target.");
+                        Mod.MeleeLog.Info?.Log($" -- AttackSequence: {attackSequence.stackItemUID} hit the target.");
                     }
                     else
                     {
-                        Mod.MeleeLog.Info?.Write($" -- AttackSequence: {attackSequence.stackItemUID} missed the target.");
+                        Mod.MeleeLog.Info?.Log($" -- AttackSequence: {attackSequence.stackItemUID} missed the target.");
                     }
                 }
 
@@ -264,7 +264,7 @@ namespace CBTBehaviorsEnhanced.Melee
                     bool forceAttackerUnsteady = false;
                     if (__instance.OwningMech.isHasStability() && !__instance.OwningMech.IsOrWillBeProne)
                     {
-                        Mod.MeleeLog.Info?.Write(" -- Forcing attacker to become unsteady from attack!");
+                        Mod.MeleeLog.Info?.Log(" -- Forcing attacker to become unsteady from attack!");
                         forceAttackerUnsteady = true;
                     }
                     __instance.OwningMech.DumpEvasion(forceUnsteady: forceAttackerUnsteady);
@@ -280,13 +280,13 @@ namespace CBTBehaviorsEnhanced.Melee
                     {
                         try
                         {
-                            Mod.MeleeLog.Info?.Write($" -- Applying {seqState.meleeAttack.AttackerDamageClusters.Sum()} damage to attacker as {seqState.meleeAttack.AttackerDamageClusters.Length} clusters.");
+                            Mod.MeleeLog.Info?.Log($" -- Applying {seqState.meleeAttack.AttackerDamageClusters.Sum()} damage to attacker as {seqState.meleeAttack.AttackerDamageClusters.Length} clusters.");
                             AttackHelper.CreateImaginaryAttack(__instance.OwningMech, seqState.fakeWeapon, __instance.OwningMech, __instance.SequenceGUID,
                                 seqState.meleeAttack.AttackerDamageClusters, DamageType.Melee, seqState.meleeAttack.AttackAnimation);
                         }
                         catch (Exception e)
                         {
-                            Mod.Log.Error?.Write(e, "FAILED TO APPLY MELEE DAMAGE TO ATTACKER!");
+                            Mod.Log.Error?.Log("FAILED TO APPLY MELEE DAMAGE TO ATTACKER!", e);
                         }
                     }
                 }
@@ -298,13 +298,13 @@ namespace CBTBehaviorsEnhanced.Melee
                     {
                         if (seqState.meleeAttack.TargetInstability != 0)
                         {
-                            Mod.MeleeLog.Info?.Write($" -- Adding {seqState.meleeAttack.TargetInstability} absolute instability to target.");
+                            Mod.MeleeLog.Info?.Log($" -- Adding {seqState.meleeAttack.TargetInstability} absolute instability to target.");
                             targetMech.AddAbsoluteInstability(seqState.meleeAttack.TargetInstability, StabilityChangeSource.Attack, "-1");
                         }
 
                         if (seqState.meleeAttack.OnTargetMechHitForceUnsteady)
                         {
-                            Mod.MeleeLog.Info?.Write(" -- Forcing target to become unsteady from attack!");
+                            Mod.MeleeLog.Info?.Log(" -- Forcing target to become unsteady from attack!");
                             targetMech.DumpEvasion(forceUnsteady: true);
                         }
                     }
@@ -315,7 +315,7 @@ namespace CBTBehaviorsEnhanced.Melee
                         AbstractActor targetActor = __instance.MeleeTarget as AbstractActor;
                         if (seqState.meleeAttack.OnTargetVehicleHitEvasionPipsRemoved != 0 && targetActor.EvasivePipsCurrent > 0)
                         {
-                            Mod.MeleeLog.Info?.Write($" -- Removing {seqState.meleeAttack.OnTargetVehicleHitEvasionPipsRemoved} from target vehicle.");
+                            Mod.MeleeLog.Info?.Log($" -- Removing {seqState.meleeAttack.OnTargetVehicleHitEvasionPipsRemoved} from target vehicle.");
                             int modifiedPips = targetActor.EvasivePipsCurrent - seqState.meleeAttack.OnTargetVehicleHitEvasionPipsRemoved;
                             if (modifiedPips < 0) modifiedPips = 0;
 
@@ -334,27 +334,27 @@ namespace CBTBehaviorsEnhanced.Melee
 
                             // The target already got hit by the first cluster as the weapon damage. Only add the additional hits
                             float[] clusterDamage = seqState.meleeAttack.TargetDamageClusters.SubArray(1, seqState.meleeAttack.TargetDamageClusters.Length);
-                            Mod.MeleeLog.Info?.Write($" -- Applying {clusterDamage.Sum()} damage to target as {clusterDamage.Length} clusters.");
+                            Mod.MeleeLog.Info?.Log($" -- Applying {clusterDamage.Sum()} damage to target as {clusterDamage.Length} clusters.");
                             AttackHelper.CreateImaginaryAttack(__instance.OwningMech, seqState.fakeWeapon, __instance.MeleeTarget, __instance.SequenceGUID, clusterDamage,
                                 DamageType.Melee, seqState.meleeAttack.AttackAnimation);
 
                         }
                         catch (Exception e)
                         {
-                            Mod.Log.Error?.Write(e, "FAILED TO APPLY MELEE DAMAGE TO TARGET!");
+                            Mod.Log.Error?.Log("FAILED TO APPLY MELEE DAMAGE TO TARGET!", e);
                         }
                     }
 
                 }
 
-                Mod.MeleeLog.Info?.Write($"== Done.");
+                Mod.MeleeLog.Info?.Log($"== Done.");
             }
 
             // Reset damage table for mechs only; troops need to persist through to the end
             if (!(__instance.OwningMech is TrooperSquad))
             {
                 __instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).SetValue<string>(string.Empty);
-                Mod.MeleeLog.Debug?.Write($"  -- Weapon: {__instance.OwningMech.MeleeWeapon.UIName} is reseted. HitTable:{__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}");
+                Mod.MeleeLog.Debug?.Log($"  -- Weapon: {__instance.OwningMech.MeleeWeapon.UIName} is reseted. HitTable:{__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}");
                 ModState.ForceDamageTable = DamageTable.NONE;
             }
 
@@ -369,19 +369,19 @@ namespace CBTBehaviorsEnhanced.Melee
         {
             if (!__runOriginal) return;
 
-            Mod.MeleeLog.Debug?.Write("Regenerating melee support weapons hit locations...");
+            Mod.MeleeLog.Debug?.Log("Regenerating melee support weapons hit locations...");
             __instance.BuildWeaponDirectorSequence();
-            Mod.MeleeLog.Debug?.Write(" -- Done!");
+            Mod.MeleeLog.Debug?.Log(" -- Done!");
 
             // Reset damage table 
             ModState.ForceDamageTable = DamageTable.NONE;
             try {
                 __instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).SetValue<string>(string.Empty);
-                Mod.MeleeLog.Debug?.Write($"  -- Weapon: {__instance.OwningMech.MeleeWeapon.UIName} is reseted. HitTable:{__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}"); 
+                Mod.MeleeLog.Debug?.Log($"  -- Weapon: {__instance.OwningMech.MeleeWeapon.UIName} is reseted. HitTable:{__instance.OwningMech.MeleeWeapon.StatCollection.GetOrCreateStatisic<string>(CustomAmmoCategories.SPECIAL_HIT_TABLE_NAME, string.Empty).Value<string>()}"); 
                 ModState.ForceDamageTable = DamageTable.NONE;
             }
             catch (Exception e) {
-                Mod.MeleeLog.Error?.Write(e.ToString());
+                Mod.MeleeLog.Error?.Log(e.ToString());
             }
         }
     }
@@ -394,11 +394,11 @@ namespace CBTBehaviorsEnhanced.Melee
         {
             if (!MechMeleeSequence_ctor.isValid)
             {
-                Mod.MeleeLog.Info?.Write($"  -- Invalid sequence in OnAdded, skipping!");
+                Mod.MeleeLog.Info?.Log($"  -- Invalid sequence in OnAdded, skipping!");
                 return;
             }
 
-            Mod.MeleeLog.Trace?.Write("MMS:CO - entered.");
+            Mod.MeleeLog.Trace?.Log("MMS:CO - entered.");
 
             // Base method checks for target knockdown. Do the same for the attacker.
             if (!__instance.OwningMech.IsDead)

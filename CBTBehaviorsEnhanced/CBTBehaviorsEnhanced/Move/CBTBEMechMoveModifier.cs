@@ -54,11 +54,11 @@ namespace CBTBehaviorsEnhanced.Move
             {
                 runMulti += runMultiMod;
             }
-            Mod.MoveLog.Debug?.Write($"run mod => {runMulti} from CBTBE_RunMultiMod: {runMultiMod} + modConfig: {Mod.Config.Move.RunMulti}");
+            Mod.MoveLog.Debug?.Log($"run mod => {runMulti} from CBTBE_RunMultiMod: {runMultiMod} + modConfig: {Mod.Config.Move.RunMulti}");
 
             float modifiedWalk = mech.ModifiedWalkDistanceExt(false);
             float resetSpeed = modifiedWalk * runMulti;
-            Mod.MoveLog.Debug?.Write($"Resetting runSpeed to {resetSpeed} for actor: {mech.DistinctId()} from walkSpeed: {modifiedWalk} x {runMulti}");
+            Mod.MoveLog.Debug?.Log($"Resetting runSpeed to {resetSpeed} for actor: {mech.DistinctId()} from walkSpeed: {modifiedWalk} x {runMulti}");
 
             return resetSpeed;
         }
@@ -86,7 +86,7 @@ namespace CBTBehaviorsEnhanced.Move
 
             float movePenaltyDist = movePenalty * Mod.Config.Move.HeatMovePenalty;
             float newSpeed = current - movePenaltyDist;
-            Mod.MoveLog.Debug?.Write($"Mech: {mech.DistinctId()} has walk heat movePenalty: {movePenaltyDist}, new speed is: {newSpeed}");
+            Mod.MoveLog.Debug?.Log($"Mech: {mech.DistinctId()} has walk heat movePenalty: {movePenaltyDist}, new speed is: {newSpeed}");
             return newSpeed;
         }
 
@@ -114,19 +114,19 @@ namespace CBTBehaviorsEnhanced.Move
                 if (destroyedLegs == 1)
                 {
                     float moveMalus = Mod.Config.Move.MPMetersPerHex;
-                    Mod.MoveLog.Debug?.Write($"Mech: {mech.DistinctId()} has lost {destroyedLegs} of 4 legs, applying speed penalty: " +
+                    Mod.MoveLog.Debug?.Log($"Mech: {mech.DistinctId()} has lost {destroyedLegs} of 4 legs, applying speed penalty: " +
                         $"{moveMalus} => metersPerHex: {Mod.Config.Move.MPMetersPerHex}");
                     return moveMalus;
                 }
                 else
                 {
-                    Mod.MoveLog.Debug?.Write($"Mech: {mech.DistinctId()} has lost {destroyedLegs} of 4 legs, returning a minimum speed of: {Mod.Config.Move.MinimumMove}m");
+                    Mod.MoveLog.Debug?.Log($"Mech: {mech.DistinctId()} has lost {destroyedLegs} of 4 legs, returning a minimum speed of: {Mod.Config.Move.MinimumMove}m");
                     return Mod.Config.Move.MinimumMove;
                 }
             }
             else
             {
-                Mod.MoveLog.Debug?.Write($"Mech: {mech.DistinctId()} has lost 1 of 2 legs, returning a minimum speed of: {Mod.Config.Move.MinimumMove}m");
+                Mod.MoveLog.Debug?.Log($"Mech: {mech.DistinctId()} has lost 1 of 2 legs, returning a minimum speed of: {Mod.Config.Move.MinimumMove}m");
                 return Mod.Config.Move.MinimumMove;
             }
 

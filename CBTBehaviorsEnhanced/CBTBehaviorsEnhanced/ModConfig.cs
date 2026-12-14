@@ -28,149 +28,149 @@ namespace CBTBehaviorsEnhanced
 
         public void LogConfig()
         {
-            Mod.Log.Info?.Write("=== MOD CONFIG BEGIN ===");
-            Mod.Log.Info?.Write($"  Debug: {this.Debug} Trace: {this.Trace}");
-            Mod.Log.Info?.Write($"  FEATURES => BiomeBreaches: {this.Features.BiomeBreaches}  " +
+            Mod.Log.Info?.Log("=== MOD CONFIG BEGIN ===");
+            Mod.Log.Info?.Log($"  Debug: {this.Debug} Trace: {this.Trace}");
+            Mod.Log.Info?.Log($"  FEATURES => BiomeBreaches: {this.Features.BiomeBreaches}  " +
                 $"PermanentEvasion: {this.Features.PermanentEvasion}  " +
                 $"StartupChecks: {this.Features.StartupChecks}");
-            Mod.Log.Info?.Write($"  ToHitSelfJumped: {this.ToHitSelfJumped}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log($"  ToHitSelfJumped: {this.ToHitSelfJumped}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("=== CUSTOM CATEGORY OPTIONS ===");
+            Mod.Log.Info?.Log("=== CUSTOM CATEGORY OPTIONS ===");
             string shoulderCats = String.Join(",", this.CustomCategories.ShoulderActuatorCategoryId);
             string upperArmCats = String.Join(",", this.CustomCategories.UpperArmActuatorCategoryId);
             string lowerArmCats = String.Join(",", this.CustomCategories.LowerArmActuatorCategoryId);
             string handCats = String.Join(",", this.CustomCategories.HandActuatorCategoryId);
-            Mod.Log.Info?.Write($"  ShoulderActuatorCategoryId: '{shoulderCats}'  UpperArmActuatorCategoryId: '{upperArmCats}'  " +
+            Mod.Log.Info?.Log($"  ShoulderActuatorCategoryId: '{shoulderCats}'  UpperArmActuatorCategoryId: '{upperArmCats}'  " +
                 $"LowerArmActuatorCategoryId: '{lowerArmCats}'  HandActuatorCategoryId: '{handCats}'  ");
 
             string hipCats = String.Join(",", this.CustomCategories.HipActuatorCategoryId);
             string upperLegCats = String.Join(",", this.CustomCategories.UpperLegActuatorCategoryId);
             string lowerLegCats = String.Join(",", this.CustomCategories.LowerLegActuatorCategoryId);
             string footCats = String.Join(",", this.CustomCategories.FootActuatorCategoryId);
-            Mod.Log.Info?.Write($"  HipActuatorCategoryId: '{hipCats}'  UpperLegActuatorCategoryId: '{upperLegCats}'  " +
+            Mod.Log.Info?.Log($"  HipActuatorCategoryId: '{hipCats}'  UpperLegActuatorCategoryId: '{upperLegCats}'  " +
                 $"LowerLegActuatorCategoryId: '{lowerLegCats}'  FootActuatorCategoryId: '{footCats}'  ");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("=== HEAT OPTIONS ===");
+            Mod.Log.Info?.Log("=== HEAT OPTIONS ===");
             StringBuilder sb = new StringBuilder();
             foreach (KeyValuePair<int, int> kvp in this.Heat.Movement)
             {
                 sb.Append($"{kvp.Key} : {kvp.Value}, ");
             }
-            Mod.Log.Info?.Write($"  Movement mods: {sb}");
+            Mod.Log.Info?.Log($"  Movement mods: {sb}");
             sb.Clear();
 
             foreach (KeyValuePair<int, int> kvp in this.Heat.Firing)
             {
                 sb.Append($"{kvp.Key} : {kvp.Value}, ");
             }
-            Mod.Log.Info?.Write($"  Firing mods: {sb}");
+            Mod.Log.Info?.Log($"  Firing mods: {sb}");
             sb.Clear();
 
             foreach (KeyValuePair<int, float> kvp in this.Heat.Shutdown)
             {
                 sb.Append($"{kvp.Key} : {kvp.Value}, ");
             }
-            Mod.Log.Info?.Write($"  Shutdown chances: {sb}");
+            Mod.Log.Info?.Log($"  Shutdown chances: {sb}");
             sb.Clear();
 
             foreach (KeyValuePair<int, float> kvp in this.Heat.Explosion)
             {
                 sb.Append($"{kvp.Key} : {kvp.Value}, ");
             }
-            Mod.Log.Info?.Write($"  Ammo Explosion chances: {sb}");
+            Mod.Log.Info?.Log($"  Ammo Explosion chances: {sb}");
             sb.Clear();
 
             foreach (KeyValuePair<int, float> kvp in this.Heat.PilotInjury)
             {
                 sb.Append($"{kvp.Key} : {kvp.Value}, ");
             }
-            Mod.Log.Info?.Write($"  Pilot Injury chances: {sb}");
+            Mod.Log.Info?.Log($"  Pilot Injury chances: {sb}");
             sb.Clear();
 
             foreach (KeyValuePair<int, float> kvp in this.Heat.SystemFailures)
             {
                 sb.Append($"{kvp.Key} : {kvp.Value}, ");
             }
-            Mod.Log.Info?.Write($"  System Failure chances: {sb}");
+            Mod.Log.Info?.Log($"  System Failure chances: {sb}");
             sb.Clear();
 
-            Mod.Log.Info?.Write($"  ShowLowOverheatAnim: {this.Heat.ShowLowOverheatAnim}  ShowExtremeOverheatAnim: {this.Heat.ShowExtremeOverheatAnim}");
-            Mod.Log.Info?.Write($"  ShutdownFallThreshold: {this.Heat.ShutdownFallThreshold}");
-            Mod.Log.Info?.Write($"  MaxHeat: {this.Heat.MaxHeat}  WarnAtHeat: {this.Heat.WarnAtHeat}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log($"  ShowLowOverheatAnim: {this.Heat.ShowLowOverheatAnim}  ShowExtremeOverheatAnim: {this.Heat.ShowExtremeOverheatAnim}");
+            Mod.Log.Info?.Log($"  ShutdownFallThreshold: {this.Heat.ShutdownFallThreshold}");
+            Mod.Log.Info?.Log($"  MaxHeat: {this.Heat.MaxHeat}  WarnAtHeat: {this.Heat.WarnAtHeat}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("=== MELEE OPTIONS ===");
-            Mod.Log.Info?.Write($"  ExtraHitsAverageAllDamage: {this.Melee.ExtraHitsAverageAllDamage}  ProneTargetAttackModifier: {this.Melee.ProneTargetAttackModifier}  " +
+            Mod.Log.Info?.Log("=== MELEE OPTIONS ===");
+            Mod.Log.Info?.Log($"  ExtraHitsAverageAllDamage: {this.Melee.ExtraHitsAverageAllDamage}  ProneTargetAttackModifier: {this.Melee.ProneTargetAttackModifier}  " +
                 $"FilterCanUseInMeleeWeaponsByAttack: {this.Melee.FilterCanUseInMeleeWeaponsByAttack}");
 
-            Mod.Log.Info?.Write("  -- CHARGE OPTIONS --");
-            Mod.Log.Info?.Write($"  AttackerDamagePerTargetTon: {this.Melee.Charge.AttackerDamagePerTargetTon}  AttackerInstabilityPerTargetTon: {this.Melee.DFA.AttackerInstabilityPerTargetTon}");
-            Mod.Log.Info?.Write($"  TargetDamagePerAttackerTon: {this.Melee.Charge.TargetDamagePerAttackerTon}  TargetInstabilityPerAttackerTon: {this.Melee.DFA.TargetInstabilityPerAttackerTon}");
-            Mod.Log.Info?.Write($"  DamageClusterDivisor: {this.Melee.Charge.DamageClusterDivisor}");
-            Mod.Log.Info?.Write($"  Unsteady => AttackerOnHit: {this.Melee.Charge.UnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.Charge.UnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.Charge.UnsteadyTargetOnHit}");
-            Mod.Log.Info?.Write($"  TargetVehicleEvasionPipsRemoved: {this.Melee.Charge.TargetVehicleEvasionPipsRemoved}");
-            Mod.Log.Info?.Write($"  MultiplyAttackerSelfDamageByHexesMoved: {this.Melee.Charge.MultiplyAttackerSelfDamageByHexesMoved}");
-            Mod.Log.Info?.Write($"  SelfCTKillVirtDamageMulti: {this.Melee.Charge.SelfCTKillVirtDamageMulti}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("  -- CHARGE OPTIONS --");
+            Mod.Log.Info?.Log($"  AttackerDamagePerTargetTon: {this.Melee.Charge.AttackerDamagePerTargetTon}  AttackerInstabilityPerTargetTon: {this.Melee.DFA.AttackerInstabilityPerTargetTon}");
+            Mod.Log.Info?.Log($"  TargetDamagePerAttackerTon: {this.Melee.Charge.TargetDamagePerAttackerTon}  TargetInstabilityPerAttackerTon: {this.Melee.DFA.TargetInstabilityPerAttackerTon}");
+            Mod.Log.Info?.Log($"  DamageClusterDivisor: {this.Melee.Charge.DamageClusterDivisor}");
+            Mod.Log.Info?.Log($"  Unsteady => AttackerOnHit: {this.Melee.Charge.UnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.Charge.UnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.Charge.UnsteadyTargetOnHit}");
+            Mod.Log.Info?.Log($"  TargetVehicleEvasionPipsRemoved: {this.Melee.Charge.TargetVehicleEvasionPipsRemoved}");
+            Mod.Log.Info?.Log($"  MultiplyAttackerSelfDamageByHexesMoved: {this.Melee.Charge.MultiplyAttackerSelfDamageByHexesMoved}");
+            Mod.Log.Info?.Log($"  SelfCTKillVirtDamageMulti: {this.Melee.Charge.SelfCTKillVirtDamageMulti}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- DFA OPTIONS --");
-            Mod.Log.Info?.Write($"  AttackerDamagePerTargetTon: {this.Melee.DFA.AttackerDamagePerTargetTon}  AttackerInstabilityPerTargetTon: {this.Melee.DFA.AttackerInstabilityPerTargetTon}");
-            Mod.Log.Info?.Write($"  TargetDamagePerAttackerTon: {this.Melee.DFA.TargetDamagePerAttackerTon}  TargetInstabilityPerAttackerTon: {this.Melee.DFA.TargetInstabilityPerAttackerTon}");
-            Mod.Log.Info?.Write($"  DamageClusterDivisor: {this.Melee.DFA.DamageClusterDivisor}");
-            Mod.Log.Info?.Write($"  Unsteady => AttackerOnHit: {this.Melee.DFA.UnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.DFA.UnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.DFA.UnsteadyTargetOnHit}");
-            Mod.Log.Info?.Write($"  TargetVehicleEvasionPipsRemoved: {this.Melee.DFA.TargetVehicleEvasionPipsRemoved}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("  -- DFA OPTIONS --");
+            Mod.Log.Info?.Log($"  AttackerDamagePerTargetTon: {this.Melee.DFA.AttackerDamagePerTargetTon}  AttackerInstabilityPerTargetTon: {this.Melee.DFA.AttackerInstabilityPerTargetTon}");
+            Mod.Log.Info?.Log($"  TargetDamagePerAttackerTon: {this.Melee.DFA.TargetDamagePerAttackerTon}  TargetInstabilityPerAttackerTon: {this.Melee.DFA.TargetInstabilityPerAttackerTon}");
+            Mod.Log.Info?.Log($"  DamageClusterDivisor: {this.Melee.DFA.DamageClusterDivisor}");
+            Mod.Log.Info?.Log($"  Unsteady => AttackerOnHit: {this.Melee.DFA.UnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.DFA.UnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.DFA.UnsteadyTargetOnHit}");
+            Mod.Log.Info?.Log($"  TargetVehicleEvasionPipsRemoved: {this.Melee.DFA.TargetVehicleEvasionPipsRemoved}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- KICK OPTIONS --");
-            Mod.Log.Info?.Write($"  BaseAttackBonus: {this.Melee.Kick.BaseAttackBonus}  LegActuatorDamageMalus: {this.Melee.Kick.LegActuatorDamageMalus}  FootActuatorDamageMalus: {this.Melee.Kick.FootActuatorDamageMalus}");
-            Mod.Log.Info?.Write($"  TargetDamagePerAttackerTon: {this.Melee.Kick.TargetDamagePerAttackerTon}  TargetInstabilityPerAttackerTon: {this.Melee.Kick.TargetInstabilityPerAttackerTon}");
-            Mod.Log.Info?.Write($"  LegActuatorDamageReduction: {this.Melee.Kick.LegActuatorDamageReduction}");
-            Mod.Log.Info?.Write($"  Unsteady => AttackerOnHit: {this.Melee.Kick.UnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.Kick.UnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.Kick.UnsteadyTargetOnHit}");
-            Mod.Log.Info?.Write($"  TargetVehicleEvasionPipsRemoved: {this.Melee.Kick.TargetVehicleEvasionPipsRemoved}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("  -- KICK OPTIONS --");
+            Mod.Log.Info?.Log($"  BaseAttackBonus: {this.Melee.Kick.BaseAttackBonus}  LegActuatorDamageMalus: {this.Melee.Kick.LegActuatorDamageMalus}  FootActuatorDamageMalus: {this.Melee.Kick.FootActuatorDamageMalus}");
+            Mod.Log.Info?.Log($"  TargetDamagePerAttackerTon: {this.Melee.Kick.TargetDamagePerAttackerTon}  TargetInstabilityPerAttackerTon: {this.Melee.Kick.TargetInstabilityPerAttackerTon}");
+            Mod.Log.Info?.Log($"  LegActuatorDamageReduction: {this.Melee.Kick.LegActuatorDamageReduction}");
+            Mod.Log.Info?.Log($"  Unsteady => AttackerOnHit: {this.Melee.Kick.UnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.Kick.UnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.Kick.UnsteadyTargetOnHit}");
+            Mod.Log.Info?.Log($"  TargetVehicleEvasionPipsRemoved: {this.Melee.Kick.TargetVehicleEvasionPipsRemoved}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- PHYSICAL WEAPON OPTIONS --");
-            Mod.Log.Info?.Write($"  DefaultDamagePerAttackTon: {this.Melee.PhysicalWeapon.DefaultDamagePerAttackerTon}  DefaultInstabilityPerAttackerTon: {this.Melee.PhysicalWeapon.DefaultInstabilityPerAttackerTon}");
-            Mod.Log.Info?.Write($"  ArmActuatorDamageMalus: {this.Melee.PhysicalWeapon.ArmActuatorDamageMalus}");
-            Mod.Log.Info?.Write($"  Unsteady Default => AttackerOnHit: {this.Melee.PhysicalWeapon.DefaultUnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.PhysicalWeapon.DefaultUnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.PhysicalWeapon.DefaultUnsteadyTargetOnHit}");
-            Mod.Log.Info?.Write($"  TargetVehicleEvasionPipsRemoved: {this.Melee.PhysicalWeapon.TargetVehicleEvasionPipsRemoved}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("  -- PHYSICAL WEAPON OPTIONS --");
+            Mod.Log.Info?.Log($"  DefaultDamagePerAttackTon: {this.Melee.PhysicalWeapon.DefaultDamagePerAttackerTon}  DefaultInstabilityPerAttackerTon: {this.Melee.PhysicalWeapon.DefaultInstabilityPerAttackerTon}");
+            Mod.Log.Info?.Log($"  ArmActuatorDamageMalus: {this.Melee.PhysicalWeapon.ArmActuatorDamageMalus}");
+            Mod.Log.Info?.Log($"  Unsteady Default => AttackerOnHit: {this.Melee.PhysicalWeapon.DefaultUnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.PhysicalWeapon.DefaultUnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.PhysicalWeapon.DefaultUnsteadyTargetOnHit}");
+            Mod.Log.Info?.Log($"  TargetVehicleEvasionPipsRemoved: {this.Melee.PhysicalWeapon.TargetVehicleEvasionPipsRemoved}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- PUNCH OPTIONS --");
-            Mod.Log.Info?.Write($"  TargetDamagePerAttackerTon: {this.Melee.Punch.TargetDamagePerAttackerTon}  TargetInstabilityPerAttackerTon: {this.Melee.Punch.TargetInstabilityPerAttackerTon}");
-            Mod.Log.Info?.Write($"  ArmActuatorDamageMalus: {this.Melee.Punch.ArmActuatorDamageMalus}  HandActuatorDamageMalus: {this.Melee.Punch.HandActuatorDamageMalus}");
-            Mod.Log.Info?.Write($"  ArmActuatorDamageReduction: {this.Melee.Punch.ArmActuatorDamageReduction}");
-            Mod.Log.Info?.Write($"  Unsteady => AttackerOnHit: {this.Melee.Punch.UnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.Punch.UnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.Punch.UnsteadyTargetOnHit}");
-            Mod.Log.Info?.Write($"  TargetVehicleEvasionPipsRemoved: {this.Melee.Punch.TargetVehicleEvasionPipsRemoved}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("  -- PUNCH OPTIONS --");
+            Mod.Log.Info?.Log($"  TargetDamagePerAttackerTon: {this.Melee.Punch.TargetDamagePerAttackerTon}  TargetInstabilityPerAttackerTon: {this.Melee.Punch.TargetInstabilityPerAttackerTon}");
+            Mod.Log.Info?.Log($"  ArmActuatorDamageMalus: {this.Melee.Punch.ArmActuatorDamageMalus}  HandActuatorDamageMalus: {this.Melee.Punch.HandActuatorDamageMalus}");
+            Mod.Log.Info?.Log($"  ArmActuatorDamageReduction: {this.Melee.Punch.ArmActuatorDamageReduction}");
+            Mod.Log.Info?.Log($"  Unsteady => AttackerOnHit: {this.Melee.Punch.UnsteadyAttackerOnHit}  AttackerOnMiss: {this.Melee.Punch.UnsteadyAttackerOnMiss}  TargetOnHit: {this.Melee.Punch.UnsteadyTargetOnHit}");
+            Mod.Log.Info?.Log($"  TargetVehicleEvasionPipsRemoved: {this.Melee.Punch.TargetVehicleEvasionPipsRemoved}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- SWARM OPTIONS --");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("  -- SWARM OPTIONS --");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("=== MOVE OPTIONS ===");
-            Mod.Log.Info?.Write($"  MinimumMove: {this.Move.MinimumMove}m  HeatMovePenalty: {this.Move.HeatMovePenalty}m  RunMulti: x{this.Move.RunMulti}");
-            Mod.Log.Info?.Write($"  FallAfterChances =>   Jump: {this.Move.FallAfterJumpChance}  Run: {this.Move.FallAfterRunChance}");
-            Mod.Log.Info?.Write($"  MPMetersPerHex: {this.Move.MPMetersPerHex}m");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("=== MOVE OPTIONS ===");
+            Mod.Log.Info?.Log($"  MinimumMove: {this.Move.MinimumMove}m  HeatMovePenalty: {this.Move.HeatMovePenalty}m  RunMulti: x{this.Move.RunMulti}");
+            Mod.Log.Info?.Log($"  FallAfterChances =>   Jump: {this.Move.FallAfterJumpChance}  Run: {this.Move.FallAfterRunChance}");
+            Mod.Log.Info?.Log($"  MPMetersPerHex: {this.Move.MPMetersPerHex}m");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("=== PILOTING OPTIONS ===");
-            Mod.Log.Info?.Write($"  StabilityCheck: {this.Piloting.StabilityCheck}");
-            Mod.Log.Info?.Write($"  DFAReductionMulti: x{this.Piloting.DFAReductionMulti}");
-            Mod.Log.Info?.Write($"  FallDamage =>  DamagePerTon: {this.Piloting.FallDamagePerTon}  DamageReductionMulti: {this.Piloting.FallDamageReductionMulti}  " +
+            Mod.Log.Info?.Log("=== PILOTING OPTIONS ===");
+            Mod.Log.Info?.Log($"  StabilityCheck: {this.Piloting.StabilityCheck}");
+            Mod.Log.Info?.Log($"  DFAReductionMulti: x{this.Piloting.DFAReductionMulti}");
+            Mod.Log.Info?.Log($"  FallDamage =>  DamagePerTon: {this.Piloting.FallDamagePerTon}  DamageReductionMulti: {this.Piloting.FallDamageReductionMulti}  " +
                 $"DamageClusterDivisor: {this.Piloting.FallDamageClusterDivisor}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-        Mod.Log.Info?.Write("=== SKILL CHECKS OPTIONS ===");
-            Mod.Log.Info?.Write($"  PilotingSkillMulti: x{this.SkillChecks.ModPerPointOfPiloting}  GutsSkillMulti: {this.SkillChecks.ModPerPointOfGuts}");
+        Mod.Log.Info?.Log("=== SKILL CHECKS OPTIONS ===");
+            Mod.Log.Info?.Log($"  PilotingSkillMulti: x{this.SkillChecks.ModPerPointOfPiloting}  GutsSkillMulti: {this.SkillChecks.ModPerPointOfGuts}");
 
 
-            Mod.Log.Info?.Write("=== BREACHES OPTIONS ===");
-            Mod.Log.Info?.Write($"  ThinAtmoCheck: {this.Breaches.ThinAtmoCheck}  VacuumCheck: {this.Breaches.VacuumCheck}");
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("=== BREACHES OPTIONS ===");
+            Mod.Log.Info?.Log($"  ThinAtmoCheck: {this.Breaches.ThinAtmoCheck}  VacuumCheck: {this.Breaches.VacuumCheck}");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("=== MOD CONFIG END ===");
+            Mod.Log.Info?.Log("=== MOD CONFIG END ===");
         }
 
         // Newtonsoft seems to merge values into existing dictionaries instead of replacing them entirely. So instead

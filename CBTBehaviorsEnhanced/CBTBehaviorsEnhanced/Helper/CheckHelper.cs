@@ -18,7 +18,7 @@ namespace CBTBehaviorsEnhanced
                     checkTarget = kvp.Value;
                 }
             }
-            Mod.HeatLog.Info?.Write($"  For heat value: {heatValue} target roll is: {checkTarget}");
+            Mod.HeatLog.Info?.Log($"  For heat value: {heatValue} target roll is: {checkTarget}");
             return PassedCheck(checkTarget, mech, skillMod, floatieText);
         }
         public static bool DidCheckPassThreshold(float checkTarget, AbstractActor actor, float skillMod, string floatieText)
@@ -43,7 +43,7 @@ namespace CBTBehaviorsEnhanced
 
             float randomRoll = actor.Combat.NetworkRandom.Float();
             float checkResult = randomRoll + skillMod;
-            Mod.Log.Info?.Write($"  pilotMod: {skillMod:#.##} + roll: {randomRoll:#.##} = checkResult: {checkResult:#.##} vs. checkTarget: {checkTarget:#.##}");
+            Mod.Log.Info?.Log($"  pilotMod: {skillMod:#.##} + roll: {randomRoll:#.##} = checkResult: {checkResult:#.##} vs. checkTarget: {checkTarget:#.##}");
 
             string operatorText = "=";
             if (checkResult > checkTarget) { operatorText = ">"; } else if (checkResult < checkTarget) { operatorText = "<"; }
@@ -66,10 +66,10 @@ namespace CBTBehaviorsEnhanced
             //if (mech.pilot.IsIncapacitated)
 
             bool failedInjuryCheck = !CheckHelper.DidCheckPassThreshold(Mod.Config.Heat.PilotInjury, heatToCheck, mech, heatCheck, ModText.FT_Check_Injury);
-            Mod.Log.Debug?.Write($"  failedInjuryCheck: {failedInjuryCheck}");
+            Mod.Log.Debug?.Log($"  failedInjuryCheck: {failedInjuryCheck}");
             if (failedInjuryCheck)
             {
-                Mod.Log.Info?.Write($"-- Pilot Heat Injury check failed for {mech.DistinctId()}, forcing injury from heat");
+                Mod.Log.Info?.Log($"-- Pilot Heat Injury check failed for {mech.DistinctId()}, forcing injury from heat");
                 mech.pilot.InjurePilot(sequenceGUID.ToString(), rootSequenceGUID, 1, DamageType.OverheatSelf, null, mech);
                 if (!mech.pilot.IsIncapacitated)
                 {
@@ -98,10 +98,10 @@ namespace CBTBehaviorsEnhanced
         public static bool ResolveSystemFailureCheck(Mech mech, int heatToCheck, int rootSequenceGUID, float heatCheck)
         {
             bool failedSystemFailureCheck = !CheckHelper.DidCheckPassThreshold(Mod.Config.Heat.SystemFailures, heatToCheck, mech, heatCheck, ModText.FT_Check_System_Failure);
-            Mod.Log.Debug?.Write($"  failedSystemFailureCheck: {failedSystemFailureCheck}");
+            Mod.Log.Debug?.Log($"  failedSystemFailureCheck: {failedSystemFailureCheck}");
             if (failedSystemFailureCheck)
             {
-                Mod.Log.Info?.Write($"-- System Failure check failed, forcing system damage on unit: {CombatantUtils.Label(mech)}");
+                Mod.Log.Info?.Log($"-- System Failure check failed, forcing system damage on unit: {CombatantUtils.Label(mech)}");
                 List<MechComponent> functionalComponents = new List<MechComponent>();
                 foreach (MechComponent mc in mech.allComponents)
                 {
@@ -111,13 +111,13 @@ namespace CBTBehaviorsEnhanced
                         if (flagsCC.IsSet(ModStats.ME_IgnoreDamage))
                         {
                             canTarget = false;
-                            Mod.Log.Trace?.Write($"    Component: {mc.Name} / {mc.UIName} is marked ignores_damage.");
+                            Mod.Log.Trace?.Log($"    Component: {mc.Name} / {mc.UIName} is marked ignores_damage.");
                         }
                     }
                     if (canTarget) { functionalComponents.Add(mc); }
                 }
                 MechComponent componentToDamage = functionalComponents.GetRandomElement();
-                Mod.Log.Info?.Write($"   Destroying component: {componentToDamage.UIName} from heat damage.");
+                Mod.Log.Info?.Log($"   Destroying component: {componentToDamage.UIName} from heat damage.");
 
                 WeaponHitInfo fakeHit = new WeaponHitInfo(rootSequenceGUID, -1, -1, -1, string.Empty, string.Empty, -1, null, null, null, null, null, null, null,
                     new AttackDirection[] { AttackDirection.None }, null, null, null);
@@ -134,21 +134,21 @@ namespace CBTBehaviorsEnhanced
             if (mostDamaging != null)
             {
                 failedAmmoCheck = !CheckHelper.DidCheckPassThreshold(Mod.Config.Heat.Explosion, heatToCheck, mech, heatCheck, ModText.FT_Check_Explosion);
-                Mod.Log.Debug?.Write($"  failedAmmoCheck: {failedAmmoCheck}");
+                Mod.Log.Debug?.Log($"  failedAmmoCheck: {failedAmmoCheck}");
                 if (failedAmmoCheck)
                 {
-                    Mod.Log.Info?.Write($"-- Ammo Explosion check failed, forcing ammo explosion on unit: {CombatantUtils.Label(mech)}");
+                    Mod.Log.Info?.Log($"-- Ammo Explosion check failed, forcing ammo explosion on unit: {CombatantUtils.Label(mech)}");
 
                     if (mostDamaging != null)
                     {
-                        Mod.Log.Info?.Write($"   Exploding ammo: {mostDamaging.UIName}");
+                        Mod.Log.Info?.Log($"   Exploding ammo: {mostDamaging.UIName}");
                         WeaponHitInfo fakeHit = new WeaponHitInfo(rootSequenceGUID, -1, -1, -1, string.Empty, string.Empty, -1, null, null, null, null, null, null, null,
                             new AttackDirection[] { AttackDirection.None }, null, null, null);
                         mostDamaging.DamageComponent(fakeHit, ComponentDamageLevel.Destroyed, true);
                     }
                     else
                     {
-                        Mod.Log.Debug?.Write(" Unit has no ammo boxes, skipping.");
+                        Mod.Log.Debug?.Log(" Unit has no ammo boxes, skipping.");
                     }
                 }
             }
@@ -163,21 +163,21 @@ namespace CBTBehaviorsEnhanced
             if (mostDamagingVolatile != null)
             {
                 failedVolatileAmmoCheck = !CheckHelper.DidCheckPassThreshold(Mod.Config.Heat.Explosion, heatToCheck, mech, heatCheck, ModText.FT_Check_Explosion);
-                Mod.Log.Debug?.Write($"  failedVolatileAmmoCheck: {failedVolatileAmmoCheck}");
+                Mod.Log.Debug?.Log($"  failedVolatileAmmoCheck: {failedVolatileAmmoCheck}");
                 if (failedVolatileAmmoCheck)
                 {
-                    Mod.Log.Info?.Write($"-- Volatile Ammo Explosion check failed on {CombatantUtils.Label(mech)}, forcing volatile ammo explosion");
+                    Mod.Log.Info?.Log($"-- Volatile Ammo Explosion check failed on {CombatantUtils.Label(mech)}, forcing volatile ammo explosion");
 
                     if (mostDamagingVolatile != null)
                     {
-                        Mod.Log.Info?.Write($" Exploding inferno ammo: {mostDamagingVolatile.UIName}");
+                        Mod.Log.Info?.Log($" Exploding inferno ammo: {mostDamagingVolatile.UIName}");
                         WeaponHitInfo fakeHit = new WeaponHitInfo(rootSequenceGUID, -1, -1, -1, string.Empty, string.Empty, -1, null, null, null, null, null, null, null,
                             new AttackDirection[] { AttackDirection.None }, null, null, null);
                         mostDamagingVolatile.DamageComponent(fakeHit, ComponentDamageLevel.Destroyed, true);
                     }
                     else
                     {
-                        Mod.Log.Debug?.Write(" Unit has no Volatile ammo boxes, skipping.");
+                        Mod.Log.Debug?.Log(" Unit has no Volatile ammo boxes, skipping.");
                     }
                 }
             }

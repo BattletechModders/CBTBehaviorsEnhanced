@@ -20,7 +20,7 @@ namespace CBTBehaviorsEnhanced.Patches
 
         public static void Postfix(Mech __instance)
         {
-            Mod.Log.Trace?.Write("M:I entered.");
+            Mod.Log.Trace?.Log("M:I entered.");
 
             // Initialize mod-specific statistics
             __instance.StatCollection.AddStatistic<int>(ModStats.MovementPenalty, 0);
@@ -136,7 +136,7 @@ namespace CBTBehaviorsEnhanced.Patches
             List<int> sortedKeys = Mod.Config.Heat.Shutdown.Keys.ToList().OrderBy(x => x).ToList();
             int overheatThreshold = sortedKeys.First();
             int maxHeat = sortedKeys.Last();
-            Mod.Log.Info?.Write($"Setting overheat threshold to {overheatThreshold} and maxHeat to {maxHeat} for actor:{CombatantUtils.Label(__instance)}");
+            Mod.Log.Info?.Log($"Setting overheat threshold to {overheatThreshold} and maxHeat to {maxHeat} for actor:{CombatantUtils.Label(__instance)}");
             __instance.StatCollection.Set<int>(ModStats.MaxHeat, maxHeat);
             __instance.StatCollection.Set<int>(ModStats.OverHeatLevel, overheatThreshold);
 
@@ -160,7 +160,7 @@ namespace CBTBehaviorsEnhanced.Patches
             {
                 float damageReduction = 1.0f - __instance.PilotCheckMod(Mod.Config.Piloting.DFAReductionMulti);
                 float reducedDamage = (float)Math.Max(0f, Math.Floor(damageReduction * damageAmount));
-                Mod.Log.Debug?.Write($" Reducing DFA damage for actor: {CombatantUtils.Label(__instance)} from original damage: {damageAmount} by {damageReduction:P1} to {reducedDamage}");
+                Mod.Log.Debug?.Log($" Reducing DFA damage for actor: {CombatantUtils.Label(__instance)} from original damage: {damageAmount} by {damageReduction:P1} to {reducedDamage}");
                 damageAmount = reducedDamage;
             }
         }
@@ -174,8 +174,8 @@ namespace CBTBehaviorsEnhanced.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Trace?.Write("M:ASHS - entered.");
-            Mod.Log.Debug?.Write($" Actor: {CombatantUtils.Label(__instance)} sinking {__instance.AdjustedHeatsinkCapacity} at startup.");
+            Mod.Log.Trace?.Log("M:ASHS - entered.");
+            Mod.Log.Debug?.Log($" Actor: {CombatantUtils.Label(__instance)} sinking {__instance.AdjustedHeatsinkCapacity} at startup.");
             __instance.ApplyHeatSinks(stackID);
 
             __runOriginal = false;
@@ -202,7 +202,7 @@ namespace CBTBehaviorsEnhanced.Patches
         {
             if (!__runOriginal) return;
 
-            Mod.HeatLog.Info?.Write($"AT END OF TURN: ACTOR: {__instance.DistinctId()} has currentHeat: {__instance.CurrentHeat}" +
+            Mod.HeatLog.Info?.Log($"AT END OF TURN: ACTOR: {__instance.DistinctId()} has currentHeat: {__instance.CurrentHeat}" +
                 $" tempHeat: {__instance.TempHeat}  maxHeat: {__instance.MaxHeat}  heatsinkCapacity: {__instance.AdjustedHeatsinkCapacity}");
 
             // Invalidate any melee state the actor may have set
@@ -213,23 +213,23 @@ namespace CBTBehaviorsEnhanced.Patches
             // Make the checks for ammo explosions, etc
             float heatCheck = __instance.HeatCheckMod(Mod.Config.SkillChecks.ModPerPointOfGuts);
             float pilotCheck = __instance.PilotCheckMod(Mod.Config.SkillChecks.ModPerPointOfPiloting);
-            Mod.HeatLog.Debug?.Write($" Actor: {__instance.DistinctId()} has heatCheckMod: {heatCheck}  pilotingCheckMod: {pilotCheck}");
+            Mod.HeatLog.Debug?.Log($" Actor: {__instance.DistinctId()} has heatCheckMod: {heatCheck}  pilotingCheckMod: {pilotCheck}");
 
             MultiSequence sequence = new MultiSequence(__instance.Combat);
 
             float injuryCheckMod = __instance.StatCollection.GetValue<float>(ModStats.InjuryCheckMod);
-            Mod.HeatLog.Debug?.Write($"  -- injuryCheck = skill: {heatCheck} + mod: {injuryCheckMod}");
+            Mod.HeatLog.Debug?.Log($"  -- injuryCheck = skill: {heatCheck} + mod: {injuryCheckMod}");
             bool failedInjuryCheck = CheckHelper.ResolvePilotInjuryCheck(__instance, __instance.CurrentHeat, sequence.RootSequenceGUID, sequence.SequenceGUID, heatCheck);
 
             float systemCheckMod = __instance.StatCollection.GetValue<float>(ModStats.SystemFailureCheckMod);
-            Mod.HeatLog.Debug?.Write($"  -- systemFailureCheck = skill: {heatCheck} + mod: {systemCheckMod}");
+            Mod.HeatLog.Debug?.Log($"  -- systemFailureCheck = skill: {heatCheck} + mod: {systemCheckMod}");
             bool failedSystemFailureCheck = CheckHelper.ResolveSystemFailureCheck(__instance, __instance.CurrentHeat, sequence.SequenceGUID, heatCheck);
 
             float ammoCheckMod = __instance.StatCollection.GetValue<float>(ModStats.AmmoCheckMod);
-            Mod.HeatLog.Debug?.Write($"  -- ammoCheck = skill: {heatCheck} + mod: {ammoCheckMod}");
+            Mod.HeatLog.Debug?.Log($"  -- ammoCheck = skill: {heatCheck} + mod: {ammoCheckMod}");
             bool failedAmmoCheck = CheckHelper.ResolveRegularAmmoCheck(__instance, __instance.CurrentHeat, sequence.SequenceGUID, heatCheck);
             bool failedVolatileAmmoCheck = CheckHelper.ResolveVolatileAmmoCheck(__instance, __instance.CurrentHeat, sequence.SequenceGUID, heatCheck);
-            Mod.HeatLog.Info?.Write($"  failedInjuryCheck: {failedInjuryCheck}  failedSystemFailureCheck: {failedSystemFailureCheck}  " +
+            Mod.HeatLog.Info?.Log($"  failedInjuryCheck: {failedInjuryCheck}  failedSystemFailureCheck: {failedSystemFailureCheck}  " +
                 $"failedAmmoCheck: {failedAmmoCheck}  failedVolatileAmmoCheck: {failedVolatileAmmoCheck}");
 
             bool failedShutdownCheck = false;
@@ -237,10 +237,10 @@ namespace CBTBehaviorsEnhanced.Patches
             {
                 // Resolve Shutdown + Fall
                 failedShutdownCheck = !CheckHelper.DidCheckPassThreshold(Mod.Config.Heat.Shutdown, __instance.CurrentHeat, __instance, heatCheck, ModText.FT_Check_Shutdown);
-                Mod.HeatLog.Info?.Write($"  failedShutdownCheck: {failedShutdownCheck}");
+                Mod.HeatLog.Info?.Log($"  failedShutdownCheck: {failedShutdownCheck}");
                 if (failedShutdownCheck)
                 {
-                    Mod.HeatLog.Info?.Write($"-- Shutdown check failed for unit {CombatantUtils.Label(__instance)}, forcing unit to shutdown");
+                    Mod.HeatLog.Info?.Log($"-- Shutdown check failed for unit {CombatantUtils.Label(__instance)}, forcing unit to shutdown");
 
                     string debuffText = new Text(Mod.LocalizedText.Floaties[ModText.FT_Shutdown_Failed_Overide]).ToString();
                     sequence.AddChildSequence(new ShowActorInfoSequence(__instance, debuffText,
@@ -252,10 +252,10 @@ namespace CBTBehaviorsEnhanced.Patches
                     if (__instance.IsOrWillBeProne)
                     {
                         bool failedFallingCheck = !CheckHelper.DidCheckPassThreshold(Mod.Config.Heat.ShutdownFallThreshold, __instance, pilotCheck, ModText.FT_Check_Fall);
-                        Mod.HeatLog.Debug?.Write($"  failedFallingCheck: {failedFallingCheck}");
+                        Mod.HeatLog.Debug?.Log($"  failedFallingCheck: {failedFallingCheck}");
                         if (failedFallingCheck)
                         {
-                            Mod.HeatLog.Info?.Write("   Pilot check from shutdown failed! Forcing a fall!");
+                            Mod.HeatLog.Info?.Log("   Pilot check from shutdown failed! Forcing a fall!");
                             string fallDebuffText = new Text(Mod.LocalizedText.Floaties[ModText.FT_Shutdown_Fall]).ToString();
                             sequence.AddChildSequence(new ShowActorInfoSequence(__instance, fallDebuffText,
                                 FloatieMessage.MessageNature.Debuff, true), sequence.ChildSequenceCount - 1);
@@ -265,19 +265,19 @@ namespace CBTBehaviorsEnhanced.Patches
                         }
                         else
                         {
-                            Mod.HeatLog.Info?.Write($"Pilot check to avoid falling passed. Applying unstead to unit.");
+                            Mod.HeatLog.Info?.Log($"Pilot check to avoid falling passed. Applying unstead to unit.");
                             __instance.ApplyUnsteady();
                         }
                     }
                     else
                     {
-                        Mod.HeatLog.Debug?.Write("Unit is already prone, skipping.");
+                        Mod.HeatLog.Debug?.Log("Unit is already prone, skipping.");
                     }
                 }
             }
             else
             {
-                Mod.HeatLog.Debug?.Write("Unit is already shutdown, skipping.");
+                Mod.HeatLog.Debug?.Log("Unit is already shutdown, skipping.");
             }
 
             if (failedInjuryCheck || failedSystemFailureCheck || failedAmmoCheck || failedVolatileAmmoCheck || failedShutdownCheck)
@@ -291,7 +291,7 @@ namespace CBTBehaviorsEnhanced.Patches
         [HarmonyAfter("io.mission.modrepuation", "us.frostraptor.SkillBasedInit")]
         static void Postfix(Mech __instance)
         {
-            Mod.HeatLog.Debug?.Write($"ON_ACTIVATION_END:POST - Actor: {__instance.DistinctId()} has currentHeat: {__instance.CurrentHeat}" +
+            Mod.HeatLog.Debug?.Log($"ON_ACTIVATION_END:POST - Actor: {__instance.DistinctId()} has currentHeat: {__instance.CurrentHeat}" +
                 $" tempHeat: {__instance.TempHeat}  maxHeat: {__instance.MaxHeat}  heatsinkCapacity: {__instance.AdjustedHeatsinkCapacity}");
         }
     }

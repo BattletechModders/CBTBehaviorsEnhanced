@@ -15,7 +15,7 @@ namespace CBTBehaviorsEnhanced.Patches
             if (__instance == null || __instance.ActiveState == null) { return; }
             if (__instance.SelectedActor != null && __instance.SelectedActor.IsDead) { return; }
 
-            Mod.Log.Trace?.Write($"CSH:RCI");
+            Mod.Log.Trace?.Log($"CSH:RCI");
 
             CombatGameState combat = __instance.Combat;
 
@@ -30,7 +30,7 @@ namespace CBTBehaviorsEnhanced.Patches
             if (__state)
             {
                 // Because we override movement states to ConsumesFiring=true during non-interleaved mode, we have to force an auto-select
-                Mod.Log.Debug?.Write("Invoking auto select.");
+                Mod.Log.Debug?.Log("Invoking auto select.");
                 __instance.AutoSelectActor();
             }
         }

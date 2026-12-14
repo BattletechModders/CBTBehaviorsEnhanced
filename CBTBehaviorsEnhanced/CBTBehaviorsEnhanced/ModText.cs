@@ -110,35 +110,35 @@ namespace CBTBehaviorsEnhanced
 
         public void LogConfig()
         {
-            Mod.Log.Info?.Write("=== MOD TEXT BEGIN ===");
+            Mod.Log.Info?.Log("=== MOD TEXT BEGIN ===");
 
-            Mod.Log.Info?.Write("  -- Floaties");
+            Mod.Log.Info?.Log("  -- Floaties");
             foreach (KeyValuePair<string, string> kvp in this.Floaties)
             {
-                Mod.Log.Info?.Write($"  {kvp.Key}: {kvp.Value}");
+                Mod.Log.Info?.Log($"  {kvp.Key}: {kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- Tooltips");
+            Mod.Log.Info?.Log("  -- Tooltips");
             foreach (KeyValuePair<string, string> kvp in this.Tooltips)
             {
-                Mod.Log.Info?.Write($"  {kvp.Key}: {kvp.Value}");
+                Mod.Log.Info?.Log($"  {kvp.Key}: {kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- Attack Descriptions");
+            Mod.Log.Info?.Log("  -- Attack Descriptions");
             foreach (KeyValuePair<string, string> kvp in this.AttackDescriptions)
             {
-                Mod.Log.Info?.Write($"  {kvp.Key}: {kvp.Value}");
+                Mod.Log.Info?.Log($"  {kvp.Key}: {kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
 
-            Mod.Log.Info?.Write("  -- Labels");
+            Mod.Log.Info?.Log("  -- Labels");
             foreach (KeyValuePair<string, string> kvp in this.Labels)
             {
-                Mod.Log.Info?.Write($"  {kvp.Key}: {kvp.Value}");
+                Mod.Log.Info?.Log($"  {kvp.Key}: {kvp.Value}");
             }
-            Mod.Log.Info?.Write("");
+            Mod.Log.Info?.Log("");
         }
 
         // Newtonsoft seems to merge values into existing dictionaries instead of replacing them entirely. So instead

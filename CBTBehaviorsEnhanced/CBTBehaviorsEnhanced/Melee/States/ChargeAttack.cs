@@ -24,7 +24,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         public ChargeAttack(MeleeState state) : base(state)
         {
-            Mod.MeleeLog.Info?.Write($"Building CHARGE state for attacker: {CombatantUtils.Label(state.attacker)} @ attackPos: {state.attackPos} vs. target: {CombatantUtils.Label(state.target)}");
+            Mod.MeleeLog.Info?.Log($"Building CHARGE state for attacker: {CombatantUtils.Label(state.attacker)} @ attackPos: {state.attackPos} vs. target: {CombatantUtils.Label(state.target)}");
 
             this.Label = Mod.LocalizedText.Labels[ModText.LT_Label_Melee_Type_Charge];
             this.IsValid = ValidateAttack(state.attacker, state.target, state.validAnimations, state.skipValidatePathing);
@@ -32,7 +32,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             {
                 float distance = (state.attacker.CurrentPosition - state.target.CurrentPosition).magnitude;
                 int hexesMoved = (int)Math.Ceiling(distance / Mod.Config.Move.MPMetersPerHex);
-                Mod.MeleeLog.Info?.Write($" - Hexes moved is {hexesMoved} = distance: {distance} / MPMetersPerHex: {Mod.Config.Move.MPMetersPerHex}");
+                Mod.MeleeLog.Info?.Log($" - Hexes moved is {hexesMoved} = distance: {distance} / MPMetersPerHex: {Mod.Config.Move.MPMetersPerHex}");
 
                 this.UsePilotingDelta = Mod.Config.Melee.Charge.UsePilotingDelta;
 
@@ -62,13 +62,13 @@ namespace CBTBehaviorsEnhanced.MeleeStates
         {
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_NeverMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} disallowed as it can never be used in melee");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} disallowed as it can never be used in melee");
                 return false;
             }
 
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_AlwaysMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} marked with AlwaysMelee category, force-enabling");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} marked with AlwaysMelee category, force-enabling");
                 return true;
             }
 
@@ -80,38 +80,38 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             ActorMeleeCondition meleeCondition = ModState.GetMeleeCondition(attacker);
             if (!meleeCondition.CanCharge())
             {
-                Mod.MeleeLog.Info?.Write($"Attacker cannot charge, skipping.");
+                Mod.MeleeLog.Info?.Log($"Attacker cannot charge, skipping.");
                 return false;
             }
 
             // If neither tackle (mech) or stomp (vehicle) - we're not a valid attack.
             if (!validAnimations.Contains(MeleeAttackType.Tackle) && !validAnimations.Contains(MeleeAttackType.Stomp))
             {
-                Mod.MeleeLog.Info?.Write("Animations do not include a tackle or stomp, attacker cannot charge!");
+                Mod.MeleeLog.Info?.Log("Animations do not include a tackle or stomp, attacker cannot charge!");
                 return false;
             }
 
             // Charges cannot target prone units
             if (target.IsProne)
             {
-                Mod.MeleeLog.Info?.Write($"Attacker unable to charge prone target");
+                Mod.MeleeLog.Info?.Log($"Attacker unable to charge prone target");
                 return false;
             }
 
             if (target.UnaffectedPathing())
             {
-                Mod.MeleeLog.Info?.Write($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
+                Mod.MeleeLog.Info?.Log($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
                 return false;
             }
 
             // If distance > walkSpeed, disable kick/physical weapon/punch            
             if (!skipValidatePathing && !state.HasSprintAttackNodes)
             {
-                Mod.MeleeLog.Info?.Write($"No sprinting nodes found for melee attack!");
+                Mod.MeleeLog.Info?.Log($"No sprinting nodes found for melee attack!");
                 return false;
             }
 
-            Mod.MeleeLog.Info?.Write("CHARGE ATTACK validated");
+            Mod.MeleeLog.Info?.Log("CHARGE ATTACK validated");
             return true;
         }
 
@@ -146,7 +146,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             {
                 // Build the comparative skill level
                 int comparativeSkill = (attacker.SkillPiloting - target.SkillPiloting) * -1;
-                Mod.MeleeLog.Info?.Write($"Comparative skill = {comparativeSkill} => attacker {CombatantUtils.Label(attacker)} @ piloting: {attacker.SkillPiloting} " +
+                Mod.MeleeLog.Info?.Log($"Comparative skill = {comparativeSkill} => attacker {CombatantUtils.Label(attacker)} @ piloting: {attacker.SkillPiloting} " +
                     $"vs. target: {CombatantUtils.Label(target)} @ piloting: {target.SkillPiloting} ");
 
                 this.AttackModifiers.Add(ModText.LT_Label_ComparativeSkill_Piloting, comparativeSkill);
@@ -162,14 +162,14 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         private void CalculateDamages(Mech attacker, AbstractActor target, int hexesMoved)
         {
-            Mod.MeleeLog.Info?.Write($"Calculating CHARGE damage for attacker: {CombatantUtils.Label(attacker)} " +
+            Mod.MeleeLog.Info?.Log($"Calculating CHARGE damage for attacker: {CombatantUtils.Label(attacker)} " +
                 $"vs. target: {CombatantUtils.Label(target)} at hexesMoved: {hexesMoved}");
 
             float targetTonnage = 0;
             if (target is Vehicle vehicle) targetTonnage = vehicle.tonnage;
             else if (target is Mech mech) targetTonnage = mech.tonnage;
             else if (target is Turret turret) targetTonnage = turret.MeleeTonnage();
-            Mod.MeleeLog.Info?.Write($" - Tonnage => Attacker: {attacker.tonnage}  Target: {targetTonnage}");
+            Mod.MeleeLog.Info?.Log($" - Tonnage => Attacker: {attacker.tonnage}  Target: {targetTonnage}");
 
             // Calculate attacker damage
             float attackerDamage = attacker.ChargeAttackerDamage(targetTonnage, hexesMoved);
@@ -184,13 +184,13 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         private void CalculateInstability(Mech attacker, AbstractActor target, int hexesMoved)
         {
-            Mod.MeleeLog.Info?.Write($"Calculating CHARGE instability for attacker: {CombatantUtils.Label(attacker)} " +
+            Mod.MeleeLog.Info?.Log($"Calculating CHARGE instability for attacker: {CombatantUtils.Label(attacker)} " +
                 $"vs. target: {CombatantUtils.Label(target)} at hexesMoved: {hexesMoved}");
 
             float targetTonnage = 0;
             if (target is Vehicle vehicle) targetTonnage = vehicle.tonnage;
             else if (target is Mech mech) targetTonnage = mech.tonnage;
-            Mod.MeleeLog.Info?.Write($" - Target tonnage is: {targetTonnage}");
+            Mod.MeleeLog.Info?.Log($" - Target tonnage is: {targetTonnage}");
 
             // Resolve attacker instability
             float attackerInstab = attacker.ChargeAttackerInstability(targetTonnage, hexesMoved);

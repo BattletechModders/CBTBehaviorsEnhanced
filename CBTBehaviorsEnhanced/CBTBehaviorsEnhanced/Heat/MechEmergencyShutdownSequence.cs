@@ -35,7 +35,7 @@ namespace CBTBehaviorsEnhanced
             base.OnAdded();
             if (this.OwningMech.GameRep != null)
             {
-                Mod.Log.Info?.Write("Sending floatie notification.");
+                Mod.Log.Info?.Log("Sending floatie notification.");
 
                 string text = string.Format("MechOverheatSequence_{0}_{1}", base.RootSequenceGUID, base.SequenceGUID);
 
@@ -57,7 +57,7 @@ namespace CBTBehaviorsEnhanced
         // Prevent call to checkForHeatDamage
         private void setState(EmergencyShutdownState newState)
         {
-            Mod.Log.Info?.Write($"MESS - Setting state to: {newState} for actor: {CombatantUtils.Label(this.OwningMech)}");
+            Mod.Log.Info?.Log($"MESS - Setting state to: {newState} for actor: {CombatantUtils.Label(this.OwningMech)}");
             if (this.state == newState)
             {
                 return;

@@ -14,7 +14,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI.InfluenceMap
 
         public override float EvaluateInfluenceMapFactorAtPosition(AbstractActor unit, Vector3 position, float angle, MoveType moveType, PathNode pathNode)
         {
-            Mod.AILog.Debug?.Write($"Evaluating PreferAvoidStationaryWhenOutTonned for unit: {unit.DistinctId()} at position: {position}");
+            Mod.AILog.Debug?.Log($"Evaluating PreferAvoidStationaryWhenOutTonned for unit: {unit.DistinctId()} at position: {position}");
 
             float factor = 0f;
             if (unit is TrooperSquad)
@@ -41,11 +41,11 @@ namespace CBTBehaviorsEnhanced.Patches.AI.InfluenceMap
                 //  Maybe should be a position with lots of shots instead? Seperate InfluenceMapPositionFactor
 
                 float ratio = -1 * opforTonnage / mech.tonnage;
-                Mod.AILog.Debug?.Write($"  - ratio: {ratio} from opfor tonnage: {opforTonnage} / mech tonnage: {mech.tonnage}");
+                Mod.AILog.Debug?.Log($"  - ratio: {ratio} from opfor tonnage: {opforTonnage} / mech tonnage: {mech.tonnage}");
             }
             else
             {
-                Mod.AILog.Debug?.Write($"  - could not find an enemy within maxMeleeRange, returning 0");
+                Mod.AILog.Debug?.Log($"  - could not find an enemy within maxMeleeRange, returning 0");
             }
             return factor;
         }

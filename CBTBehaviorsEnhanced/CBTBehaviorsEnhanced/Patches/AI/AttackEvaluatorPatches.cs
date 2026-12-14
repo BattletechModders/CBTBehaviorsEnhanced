@@ -16,7 +16,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
             {
                 if (attackOrderInfo.IsMelee)
                 {
-                    Mod.Log.Debug?.Write($"Setting melee weapon for attack from attacker: {unit?.DistinctId()} versus target: {attackOrderInfo.TargetUnit?.DistinctId()}");
+                    Mod.Log.Debug?.Log($"Setting melee weapon for attack from attacker: {unit?.DistinctId()} versus target: {attackOrderInfo.TargetUnit?.DistinctId()}");
                     // Create melee options
                     MeleeState meleeState = ModState.AddorUpdateMeleeState(unit, attackOrderInfo.AttackFromLocation, attackOrderInfo.TargetUnit);
                     if (meleeState != null)
@@ -38,7 +38,7 @@ namespace CBTBehaviorsEnhanced.Patches.AI
             }
             else
             {
-                Mod.Log.Trace?.Write($"BehaviorTree result is not failed: {__result?.nodeState} or is not an attackOrderInfo, skipping.");
+                Mod.Log.Trace?.Log($"BehaviorTree result is not failed: {__result?.nodeState} or is not an attackOrderInfo, skipping.");
             }
         }
     }

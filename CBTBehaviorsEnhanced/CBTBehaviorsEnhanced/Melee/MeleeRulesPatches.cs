@@ -11,7 +11,7 @@ namespace CBTBehaviorsEnhanced.Patches.Melee
             MeleeAttack selectedAttack = ModState.GetSelectedAttack(attacker);
             if (selectedAttack != null)
             {
-                Mod.Log.Info?.Write($"Forcing melee animation to {selectedAttack.AttackAnimation} for " +
+                Mod.Log.Info?.Log($"Forcing melee animation to {selectedAttack.AttackAnimation} for " +
                     $"attacker: {attacker.DistinctId()} vs. target: {target.DistinctId()}");
                 __result = selectedAttack.AttackAnimation;
             }

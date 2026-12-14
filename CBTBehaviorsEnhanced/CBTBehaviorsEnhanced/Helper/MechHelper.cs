@@ -13,7 +13,7 @@ namespace CBTBehaviorsEnhanced
         public static void AddFallingSequence(Mech mech, MultiSequence parentSequence, string floatieText)
         {
 
-            Mod.Log.Info?.Write($"Adding falling sequence for mech: {mech.DistinctId()}");
+            Mod.Log.Info?.Log($"Adding falling sequence for mech: {mech.DistinctId()}");
 
             MechFallSequence mechFallSequence = new MechFallSequence(mech, floatieText, new Vector2(0f, -1f));
 
@@ -24,11 +24,11 @@ namespace CBTBehaviorsEnhanced
             };
             mechFallSequence.AddChildSequence(showInfoSequence, mechFallSequence.MessageIndex);
             mech.Combat.MessageCenter.PublishMessage(new AddSequenceToStackMessage(mechFallSequence));
-            Mod.Log.Info?.Write(" -- published fall sequence.");
+            Mod.Log.Info?.Log(" -- published fall sequence.");
 
             IStackSequence doneWithActorSequence = mech.DoneWithActor();
             mech.Combat.MessageCenter.PublishMessage(new AddSequenceToStackMessage(doneWithActorSequence));
-            Mod.Log.Info?.Write(" -- published doneWithActor sequence.");
+            Mod.Log.Info?.Log(" -- published doneWithActor sequence.");
 
         }
 
@@ -37,7 +37,7 @@ namespace CBTBehaviorsEnhanced
             // Do nothing in these cases
             if (target.IsDead || target.IsOrWillBeProne || !target.IsUnsteady)
             {
-                Mod.Log.Debug?.Write($"Target: {CombatantUtils.Label(target)} is dead, will be prone, or has no stability damage. Skipping.");
+                Mod.Log.Debug?.Log($"Target: {CombatantUtils.Label(target)} is dead, will be prone, or has no stability damage. Skipping.");
                 return;
             }
 
@@ -45,7 +45,7 @@ namespace CBTBehaviorsEnhanced
             bool didCheckPass = CheckHelper.DidCheckPassThreshold(Mod.Config.Piloting.StabilityCheck, target, pilotCheck, ModText.FT_Check_Fall);
             if (!didCheckPass)
             {
-                Mod.Log.Debug?.Write($"Actor: {CombatantUtils.Label(target)} failed a knockdown check due to instability, starting fall sequence.");
+                Mod.Log.Debug?.Log($"Actor: {CombatantUtils.Label(target)} failed a knockdown check due to instability, starting fall sequence.");
                 target.FlagForKnockdown();
 
                 string fallDebuffText = new Text(Mod.LocalizedText.Floaties[ModText.FT_Check_Fall]).ToString();

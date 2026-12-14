@@ -26,7 +26,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         public DFAAttack(MeleeState state) : base(state)
         {
-            Mod.MeleeLog.Info?.Write($"Building DFA state for attacker: {CombatantUtils.Label(state.attacker)} @ attackPos: {state.attackPos} vs. target: {CombatantUtils.Label(state.target)}");
+            Mod.MeleeLog.Info?.Log($"Building DFA state for attacker: {CombatantUtils.Label(state.attacker)} @ attackPos: {state.attackPos} vs. target: {CombatantUtils.Label(state.target)}");
 
             this.Label = Mod.LocalizedText.Labels[ModText.LT_Label_Melee_Type_DeathFromAbove];
             this.IsValid = ValidateAttack(state.attacker, state.target, state.skipValidatePathing);
@@ -58,13 +58,13 @@ namespace CBTBehaviorsEnhanced.MeleeStates
         {
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_NeverMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} disallowed as it can never be used in melee");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} disallowed as it can never be used in melee");
                 return false;
             }
 
             if (weapon.componentDef.IsCategory(ModConsts.CC_Category_AlwaysMelee))
             {
-                Mod.MeleeLog.Debug?.Write($"Weapon: {weapon.UIName} marked with AlwaysMelee category, force-enabling");
+                Mod.MeleeLog.Debug?.Log($"Weapon: {weapon.UIName} marked with AlwaysMelee category, force-enabling");
                 return true;
             }
 
@@ -76,24 +76,24 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             ActorMeleeCondition meleeCondition = ModState.GetMeleeCondition(attacker);
             if (!meleeCondition.CanDFA())
             {
-                Mod.MeleeLog.Info?.Write($"Attacker cannot DFA, skipping.");
+                Mod.MeleeLog.Info?.Log($"Attacker cannot DFA, skipping.");
                 return false;
             }
 
             if (!skipValidatePathing && !attacker.CanDFATargetFromPosition(target, attacker.CurrentPosition))
             {
-                Mod.MeleeLog.Info?.Write($"Attacker unable to DFA target from their position.");
+                Mod.MeleeLog.Info?.Log($"Attacker unable to DFA target from their position.");
                 return false;
             }
 
             if (target.UnaffectedPathing())
             {
-                Mod.MeleeLog.Info?.Write($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
+                Mod.MeleeLog.Info?.Log($"Target is unaffected by pathing, likely a VTOL or LAM in flight. Cannot melee it!");
                 return false;
             }
 
             // No damage check - by rules, you can DFA?
-            Mod.MeleeLog.Info?.Write("DFA ATTACK validated");
+            Mod.MeleeLog.Info?.Log("DFA ATTACK validated");
             return true;
         }
 
@@ -136,7 +136,7 @@ namespace CBTBehaviorsEnhanced.MeleeStates
             {
                 // Build the comparative skill level
                 int comparativeSkill = (attacker.SkillPiloting - target.SkillPiloting) * -1;
-                Mod.MeleeLog.Info?.Write($"Comparative skill = {comparativeSkill} => attacker {CombatantUtils.Label(attacker)} @ piloting: {attacker.SkillPiloting} " +
+                Mod.MeleeLog.Info?.Log($"Comparative skill = {comparativeSkill} => attacker {CombatantUtils.Label(attacker)} @ piloting: {attacker.SkillPiloting} " +
                     $"vs. target: {CombatantUtils.Label(target)} @ piloting: {target.SkillPiloting} ");
                 this.AttackModifiers.Add(ModText.LT_Label_ComparativeSkill_Piloting, comparativeSkill);
             }
@@ -155,14 +155,14 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         private void CalculateDamages(Mech attacker, AbstractActor target)
         {
-            Mod.MeleeLog.Info?.Write($"Calculating DFA damage for attacker: {CombatantUtils.Label(attacker)} " +
+            Mod.MeleeLog.Info?.Log($"Calculating DFA damage for attacker: {CombatantUtils.Label(attacker)} " +
                 $"vs. target: {CombatantUtils.Label(target)}");
 
             float targetTonnage = 0;
             if (target is Vehicle vehicle) targetTonnage = vehicle.tonnage;
             else if (target is Mech mech) targetTonnage = mech.tonnage;
             else if (target is Turret turret) targetTonnage = turret.MeleeTonnage();
-            Mod.MeleeLog.Info?.Write($" - Tonnage => Attacker: {attacker.tonnage}  Target: {targetTonnage}");
+            Mod.MeleeLog.Info?.Log($" - Tonnage => Attacker: {attacker.tonnage}  Target: {targetTonnage}");
 
             // split attacker damage into clusters
             float attackerDamage = attacker.DFAAttackerDamage(targetTonnage);
@@ -177,13 +177,13 @@ namespace CBTBehaviorsEnhanced.MeleeStates
 
         private void CalculateInstability(Mech attacker, AbstractActor target)
         {
-            Mod.MeleeLog.Info?.Write($"Calculating DFA instability for attacker: {CombatantUtils.Label(attacker)} " +
+            Mod.MeleeLog.Info?.Log($"Calculating DFA instability for attacker: {CombatantUtils.Label(attacker)} " +
                 $"vs. target: {CombatantUtils.Label(target)}");
 
             float targetTonnage = 0;
             if (target is Vehicle vehicle) targetTonnage = vehicle.tonnage;
             else if (target is Mech mech) targetTonnage = mech.tonnage;
-            Mod.MeleeLog.Info?.Write($" - Target tonnage is: {targetTonnage}");
+            Mod.MeleeLog.Info?.Log($" - Target tonnage is: {targetTonnage}");
 
             float attackerInstab = attacker.DFAAttackerInstability(targetTonnage);
             attackerInstab = attacker.ApplyDFAInstabReduction(attackerInstab);

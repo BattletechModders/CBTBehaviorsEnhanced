@@ -29,18 +29,23 @@
 		
 		<AssemblyTitle>CBTBETests</AssemblyTitle>
 		<Product>CBTBETests</Product>
-		<Copyright>Copyright ©  2023</Copyright>
-    <LangVersion>11</LangVersion>
+		<Copyright>Copyright © 2026</Copyright>
+    <LangVersion>12</LangVersion>
 	</PropertyGroup>
 
   
 	<Import Project="$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets" 
 		Condition="Exists('$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets')" />
-	<ItemGroup>
-    <PackageReference Include="MSTest.TestAdapter" Version="3.0.2" />
-    <PackageReference Include="MSTest.TestFramework" Version="3.0.2" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.5.0" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <!--
+    <PackageReference Include="MSTest.TestAdapter" Version="2.1.2" />
+    <PackageReference Include="MSTest.TestFramework" Version="2.1.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.0.1" />
+    -->
+  </ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\CBTBehaviorsEnhanced\CBTBehaviorsEnhanced.csproj" />
@@ -51,13 +56,13 @@
     <PublicizerRuntimeStrategies>Unsafe;IgnoresAccessChecksTo</PublicizerRuntimeStrategies>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Krafs.Publicizer" Version="2.2.1" />
-    <Publicize Include="Assembly-CSharp;UnityEngine.UI" />
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" />
+    <Publicize Include="Assembly-CSharp" />
   </ItemGroup>
   
 	<ItemGroup>
     <!-- Assets need to be private / included for testing purposes. Do not ship them-->
-    <PackageReference Include="HarmonyX" Version="2.10.1">
+    <PackageReference Include="HarmonyX" Version="2.16.1">
     </PackageReference>
     
     <Reference Include="Assembly-CSharp">
@@ -81,6 +86,9 @@
 		<Reference Include="IRBTModUtils">
 			<HintPath>$(DeployedModPath)\..\IRBTModUtils\IRBTModUtils.dll</HintPath>
 		</Reference>
+    <Reference Include="ModTek">
+      <HintPath>$(DeployedModPath)\..\..\ModTek\lib\ModTek.dll</HintPath>
+    </Reference>    
 		<Reference Include="UnityEngine.CoreModule">
 		</Reference>		
 	</ItemGroup>

@@ -20,8 +20,8 @@ namespace CBTBehaviorsEnhanced.Patches
         // Resize the heat bar to its original value
         public static void Postfix(CombatHUDHeatMeter __instance, Mech mech, ref int __result)
         {
-            Mod.UILog.Trace?.Write("CHUDHD:GMOHL - entered.");
-            //Mod.UILog.Debug?.Write($"MAXOUTERHEATLEVEL FOR: {CombatantUtils.Label(mech)} = {__result}");
+            Mod.UILog.Trace?.Log("CHUDHD:GMOHL - entered.");
+            //Mod.UILog.Debug?.Log($"MAXOUTERHEATLEVEL FOR: {CombatantUtils.Label(mech)} = {__result}");
             __result = (int)(Mod.Config.Heat.WarnAtHeat * 1.75f);
         }
     }
@@ -33,7 +33,7 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         public static void Postfix(CombatHUDHeatDisplay __instance)
         {
-            Mod.UILog.Trace?.Write("CHUDHD:I - entered.");
+            Mod.UILog.Trace?.Log("CHUDHD:I - entered.");
             if (__instance.DisplayedActor != null && __instance.DisplayedActor is Mech displayedMech)
             {
                 float origWidth = __instance.origWidth;
@@ -48,10 +48,10 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         public static void Postfix(CombatHUDHeatDisplay __instance, ref float __result)
         {
-            Mod.UILog.Trace?.Write("CHUDHD:DL - entered.");
-            // Mod.UILog.Debug?.Write($" DangerLevel: {__result} for mech: {CombatantUtils.Label(displayedMech)} == Overheat level: {displayedMech.OverheatLevel} / MaxHeat: {displayedMech.MaxHeat}");
+            Mod.UILog.Trace?.Log("CHUDHD:DL - entered.");
+            // Mod.UILog.Debug?.Log($" DangerLevel: {__result} for mech: {CombatantUtils.Label(displayedMech)} == Overheat level: {displayedMech.OverheatLevel} / MaxHeat: {displayedMech.MaxHeat}");
             __result = ((float)Mod.Config.Heat.WarnAtHeat / (float)Mod.Config.Heat.MaxHeat);
-            // Mod.UILog.Debug?.Write($"   Updated result to: {__result}");
+            // Mod.UILog.Debug?.Log($"   Updated result to: {__result}");
         }
     }
 
@@ -61,7 +61,7 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         public static void Postfix(CombatHUDHeatDisplay __instance)
         {
-            Mod.UILog.Trace?.Write("CHUDHD:RI - entered.");
+            Mod.UILog.Trace?.Log("CHUDHD:RI - entered.");
             // Disable the overheating icon... because it sucks.
             __instance.OverHeatedIcon.SetActive(false);
         }
@@ -77,11 +77,11 @@ namespace CBTBehaviorsEnhanced.Patches
 
         public static void Postfix(CombatHUDMechTray __instance)
         {
-            Mod.UILog.Trace?.Write("CHUDMT::Init - entered.");
+            Mod.UILog.Trace?.Log("CHUDMT::Init - entered.");
 
             if (__instance.gameObject.GetComponentInChildren<CombatHUDHeatDisplay>() == null)
             {
-                Mod.UILog.Warn?.Write("COULD NOT FIND HEAT DISPLAY");
+                Mod.UILog.Warning?.Log("COULD NOT FIND HEAT DISPLAY");
             }
             else
             {
@@ -100,7 +100,7 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         public static void Postfix(CombatHUDMechTray __instance)
         {
-            Mod.UILog.Trace?.Write("CHUDMT::Update - entered.");
+            Mod.UILog.Trace?.Log("CHUDMT::Update - entered.");
 
             if (__instance.DisplayedActor is Mech displayedMech && CombatHUDMechTray_Init.HoverElement != null)
             {
@@ -115,13 +115,13 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         static void Prefix(ref bool __runOriginal, CombatHUDStatusPanel __instance)
         {
-            Mod.UILog.Trace?.Write("CHUBSP:SSDI:PRE entered.");
+            Mod.UILog.Trace?.Log("CHUBSP:SSDI:PRE entered.");
             __runOriginal = false;
         }
 
         static void Postfix(CombatHUDStatusPanel __instance, Mech mech)
         {
-            Mod.UILog.Trace?.Write("CHUBSP:SSDI:POST entered.");
+            Mod.UILog.Trace?.Log("CHUBSP:SSDI:POST entered.");
 
             CombatHUD HUD = __instance.HUD;
 
@@ -130,14 +130,14 @@ namespace CBTBehaviorsEnhanced.Patches
             try
             {
                 CalculatedHeat calculatedHeat = HeatHelper.CalculateHeat(mech, HUD.SelectionHandler.ProjectedHeatForState);
-                Mod.UILog.Debug?.Write($"In ShutdownIndicator, projectedHeat {HUD.SelectionHandler.ProjectedHeatForState} => calculatedHeat: {calculatedHeat.ThresholdHeat} vs {Mod.Config.Heat.WarnAtHeat}");
-                Mod.UILog.Debug?.Write($"  current: {calculatedHeat.CurrentHeat} projected: {calculatedHeat.ProjectedHeat} temp: {calculatedHeat.TempHeat}  " +
+                Mod.UILog.Debug?.Log($"In ShutdownIndicator, projectedHeat {HUD.SelectionHandler.ProjectedHeatForState} => calculatedHeat: {calculatedHeat.ThresholdHeat} vs {Mod.Config.Heat.WarnAtHeat}");
+                Mod.UILog.Debug?.Log($"  current: {calculatedHeat.CurrentHeat} projected: {calculatedHeat.ProjectedHeat} temp: {calculatedHeat.TempHeat}  " +
                     $"sinkable: {calculatedHeat.SinkableHeat}  sinkCapacity: {calculatedHeat.OverallSinkCapacity}  future: {calculatedHeat.FutureHeat}  threshold: {calculatedHeat.ThresholdHeat}");
-                Mod.UILog.Debug?.Write($"  CACTerrainHeat{calculatedHeat.CACTerrainHeat}  CurrentPathNodes: {calculatedHeat.CurrentPathNodes}  isProjectedHeat: {calculatedHeat.IsProjectedHeat}");
+                Mod.UILog.Debug?.Log($"  CACTerrainHeat{calculatedHeat.CACTerrainHeat}  CurrentPathNodes: {calculatedHeat.CurrentPathNodes}  isProjectedHeat: {calculatedHeat.IsProjectedHeat}");
 
                 if (mech.IsShutDown)
                 {
-                    Mod.UILog.Info?.Write($" Mech {CombatantUtils.Label(mech)} is shutdown, displaying the shutdown warning");
+                    Mod.UILog.Info?.Log($" Mech {CombatantUtils.Label(mech)} is shutdown, displaying the shutdown warning");
                     __instance.ShowDebuff(LazySingletonBehavior<UIManager>.Instance.UILookAndColorConstants.StatusShutDownIcon,
                         new Text(Mod.LocalizedText.Tooltips[ModText.CHUDSP_TT_WARN_SHUTDOWN_TITLE]),
                         new Text(Mod.LocalizedText.Tooltips[ModText.CHUDSP_TT_WARN_SHUTDOWN_TEXT]),
@@ -145,7 +145,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 }
                 else if (calculatedHeat.ThresholdHeat >= Mod.Config.Heat.WarnAtHeat)
                 {
-                    Mod.UILog.Info?.Write($"Mech {mech.DistinctId()} has thresholdHeat {calculatedHeat.ThresholdHeat} >= warningHeat: {Mod.Config.Heat.WarnAtHeat}. Displaying heat warning.");
+                    Mod.UILog.Info?.Log($"Mech {mech.DistinctId()} has thresholdHeat {calculatedHeat.ThresholdHeat} >= warningHeat: {Mod.Config.Heat.WarnAtHeat}. Displaying heat warning.");
                     __instance.ShowDebuff(LazySingletonBehavior<UIManager>.Instance.UILookAndColorConstants.StatusOverheatingIcon,
                         new Text(Mod.LocalizedText.Tooltips[ModText.CHUDSP_TT_WARN_OVERHEAT_TITLE]),
                         new Text(Mod.LocalizedText.Tooltips[ModText.CHUDSP_TT_WARN_OVERHEAT_TEXT]),
@@ -154,7 +154,7 @@ namespace CBTBehaviorsEnhanced.Patches
             }
             catch (Exception e)
             {
-                Mod.UILog.Warn?.Write(e, "Failed to update CHUDStatusPanel due to error!");
+                Mod.UILog.Warning?.Log("Failed to update CHUDStatusPanel due to error!", e);
             }
 
 
@@ -166,7 +166,7 @@ namespace CBTBehaviorsEnhanced.Patches
     {
         public static void Postfix(CombatHUDAttackModeSelector __instance)
         {
-            Mod.UILog.Trace?.Write("CHUDAMS:U - entered.");
+            Mod.UILog.Trace?.Log("CHUDAMS:U - entered.");
 
             CombatHUD HUD = __instance.HUD;
             if (HUD != null && HUD.SelectedActor != null && HUD.SelectedActor is Mech)
@@ -176,7 +176,7 @@ namespace CBTBehaviorsEnhanced.Patches
                 if (showHeatWarnings)
                 {
                     CalculatedHeat calculatedHeat = HeatHelper.CalculateHeat(HUD.SelectedActor as Mech, HUD.SelectionHandler.ProjectedHeatForState);
-                    //Mod.UILog.Debug?.Write($" In CombatHUDAttackModeSelector, projectedHeat: {calculatedHeat.ThresholdHeat} vs {Mod.Config.Heat.WarnAtHeat}");
+                    //Mod.UILog.Debug?.Log($" In CombatHUDAttackModeSelector, projectedHeat: {calculatedHeat.ThresholdHeat} vs {Mod.Config.Heat.WarnAtHeat}");
                     bool isOverheated = calculatedHeat.ThresholdHeat >= Mod.Config.Heat.WarnAtHeat;
                     bool isShutdown = calculatedHeat.ThresholdHeat >= Mod.Config.Heat.MaxHeat;
 

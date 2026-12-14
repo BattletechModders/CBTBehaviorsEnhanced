@@ -63,13 +63,13 @@ namespace CBTBehaviorsEnhanced.Helper
             int weaponHitInfoStackItemUID, float[] damageClusters,
             DamageType damageType, MeleeAttackType meleeAttackType)
         {
-            Mod.Log.Warn?.Write($"DOING IMAGINARY ATTACK FOR: {attacker.DistinctId()} USING: {attackWeapon.Name}_{attackWeapon.uid}");
+            Mod.Log.Warning?.Log($"DOING IMAGINARY ATTACK FOR: {attacker.DistinctId()} USING: {attackWeapon.Name}_{attackWeapon.uid}");
 
-            Mod.Log.Info?.Write($"  Creating imaginary attack for attackType: {meleeAttackType}  damageType: {damageType}");
-            Mod.Log.Info?.Write($"    attacker: {attacker.DistinctId()} => currentPos: {attacker?.CurrentPosition} currentRot: {attacker?.CurrentRotation}");
-            Mod.Log.Info?.Write($"    target: {target.DistinctId()} => currentPos: {target?.CurrentPosition} currentRot: {target?.CurrentRotation}  targetPos: {target?.TargetPosition}");
-            Mod.Log.Info?.Write($"    damageClusters.Length: {damageClusters.Length}");
-            Mod.Log.Info?.Write($"    weapon =>  isNull: {attackWeapon == null}  name: {attackWeapon?.Name}  uid: {attackWeapon?.uid}  " +
+            Mod.Log.Info?.Log($"  Creating imaginary attack for attackType: {meleeAttackType}  damageType: {damageType}");
+            Mod.Log.Info?.Log($"    attacker: {attacker.DistinctId()} => currentPos: {attacker?.CurrentPosition} currentRot: {attacker?.CurrentRotation}");
+            Mod.Log.Info?.Log($"    target: {target.DistinctId()} => currentPos: {target?.CurrentPosition} currentRot: {target?.CurrentRotation}  targetPos: {target?.TargetPosition}");
+            Mod.Log.Info?.Log($"    damageClusters.Length: {damageClusters.Length}");
+            Mod.Log.Info?.Log($"    weapon =>  isNull: {attackWeapon == null}  name: {attackWeapon?.Name}  uid: {attackWeapon?.uid}  " +
                 $"ammo.IsNull: {attackWeapon.ammo() == null}  mode.IsNull: {attackWeapon.mode() == null}  exDef.IsNull: {attackWeapon.exDef() == null}  " +
                 $"indirectFireCapable: {attackWeapon.IndirectFireCapable}");
 
@@ -84,35 +84,35 @@ namespace CBTBehaviorsEnhanced.Helper
                 attackSequenceIdx: 0, selectedWeapons: attackWeapons,
                 meleeAttackType: meleeAttackType, calledShotLocation: 0, isMoraleAttack: false
                 );
-            Mod.Log.Debug?.Write("  -- created attack sequence");
+            Mod.Log.Debug?.Log("  -- created attack sequence");
 
             WeaponHitInfo?[][] sequenceHitInfos = attackSequence.weaponHitInfo;
-            Mod.Log.Debug?.Write("  -- fetched weaponHitInfo from attack Sequence");
+            Mod.Log.Debug?.Log("  -- fetched weaponHitInfo from attack Sequence");
             if (sequenceHitInfos != null)
             {
-                Mod.Log.Debug?.Write($"  ---- sequence has: {sequenceHitInfos.Length} groups");
-                Mod.Log.Debug?.Write($"  ---- group has : {sequenceHitInfos[0].Length} weapons");
+                Mod.Log.Debug?.Log($"  ---- sequence has: {sequenceHitInfos.Length} groups");
+                Mod.Log.Debug?.Log($"  ---- group has : {sequenceHitInfos[0].Length} weapons");
             }
             WeaponHitInfo hitInfo = sequenceHitInfos[0][0].GetValueOrDefault();
 
             AttackDirection attackDirection = attacker.Combat.HitLocation.GetAttackDirection(attacker, target);
-            Mod.Log.Info?.Write($"  Attack direction is: {attackDirection}");
+            Mod.Log.Info?.Log($"  Attack direction is: {attackDirection}");
 
             int i = 0;
 
             if (ModState.ForceDamageTable != MeleeStates.DamageTable.NONE)
             {
                 // If we're using a kick/punch table, push the table into CU to use with unconventional hit locations (helis, vtols, etc)
-                Mod.Log.Info?.Write($"  --- setting attack table: {ModState.ForceDamageTable}");
+                Mod.Log.Info?.Log($"  --- setting attack table: {ModState.ForceDamageTable}");
                 Thread.CurrentThread.pushToStack<string>(ModConsts.SPECIAL_HIT_TABLE_NAME, $"CBTBE_MELEE_{ModState.ForceDamageTable}");            
             }
 
             foreach (int damage in damageClusters)
             {
-                Mod.Log.Debug?.Write($"  ---- hitInfo.attackDirections => length: {hitInfo.attackDirections.Length}");
-                Mod.Log.Debug?.Write($"  ---- hitInfo.hitQualities => length: {hitInfo.hitQualities.Length}");
-                Mod.Log.Debug?.Write($"  ---- hitInfo.hitPositions => length: {hitInfo.hitPositions.Length}");
-                Mod.Log.Debug?.Write($"  ---- hitInfo.hitLocations => length: {hitInfo.hitLocations.Length}");
+                Mod.Log.Debug?.Log($"  ---- hitInfo.attackDirections => length: {hitInfo.attackDirections.Length}");
+                Mod.Log.Debug?.Log($"  ---- hitInfo.hitQualities => length: {hitInfo.hitQualities.Length}");
+                Mod.Log.Debug?.Log($"  ---- hitInfo.hitPositions => length: {hitInfo.hitPositions.Length}");
+                Mod.Log.Debug?.Log($"  ---- hitInfo.hitLocations => length: {hitInfo.hitLocations.Length}");
 
                 // Set hit qualities
                 hitInfo.attackDirections[i] = attackDirection;
@@ -125,32 +125,32 @@ namespace CBTBehaviorsEnhanced.Helper
                 {
                     ArmorLocation location =
                         mech.Combat.HitLocation.GetHitLocation(attacker.CurrentPosition, mech, randomRoll, ArmorLocation.None, 0f);
-                    Mod.Log.Debug?.Write($"  ---- generated attack location: {location}");
+                    Mod.Log.Debug?.Log($"  ---- generated attack location: {location}");
                     hitInfo.hitLocations[i] = (int)location;
 
                     adjustedDamage = mech.GetAdjustedDamageForMelee(damage, attackWeapon.WeaponCategoryValue);
-                    Mod.Log.Info?.Write($"  {adjustedDamage} damage to location: {location}");
+                    Mod.Log.Info?.Log($"  {adjustedDamage} damage to location: {location}");
                     ShowDamageFloatie(mech, location, adjustedDamage, hitInfo.attackerId);
                 }
                 else if (target is Vehicle vehicle)
                 {
                     VehicleChassisLocations location =
                         vehicle.Combat.HitLocation.GetHitLocation(attacker.CurrentPosition, vehicle, randomRoll, VehicleChassisLocations.None, 0f);
-                    Mod.Log.Debug?.Write($"  ---- generated attack location: {location}");
+                    Mod.Log.Debug?.Log($"  ---- generated attack location: {location}");
                     hitInfo.hitLocations[i] = (int)location;
 
                     adjustedDamage = vehicle.GetAdjustedDamageForMelee(damage, attackWeapon.WeaponCategoryValue);
-                    Mod.Log.Info?.Write($"  {adjustedDamage} damage to location: {location}");
+                    Mod.Log.Info?.Log($"  {adjustedDamage} damage to location: {location}");
                     ShowDamageFloatie(vehicle, location, adjustedDamage, hitInfo.attackerId);
                 }
                 else if (target is Turret turret)
                 {
                     BuildingLocation location = BuildingLocation.Structure;
-                    Mod.Log.Debug?.Write($"  ---- generated attack location: {location}");
+                    Mod.Log.Debug?.Log($"  ---- generated attack location: {location}");
                     hitInfo.hitLocations[i] = (int)BuildingLocation.Structure;
                     
                     adjustedDamage = turret.GetAdjustedDamageForMelee(damage, attackWeapon.WeaponCategoryValue);
-                    Mod.Log.Info?.Write($"  {adjustedDamage} damage to location: {location}");
+                    Mod.Log.Info?.Log($"  {adjustedDamage} damage to location: {location}");
                     ShowDamageFloatie(turret, adjustedDamage, hitInfo.attackerId);
                 }
 
@@ -162,14 +162,14 @@ namespace CBTBehaviorsEnhanced.Helper
 
             if (ModState.ForceDamageTable != MeleeStates.DamageTable.NONE)
             {
-                Mod.Log.Info?.Write($"  --- reverting attack table");
+                Mod.Log.Info?.Log($"  --- reverting attack table");
                 Thread.CurrentThread.popFromStack<string>(ModConsts.SPECIAL_HIT_TABLE_NAME);
             }
-            Mod.Log.Debug?.Write("  -- done with damage cluster iteration");
+            Mod.Log.Debug?.Log("  -- done with damage cluster iteration");
 
             // Cleanup after myself
             target.Combat.AttackDirector.RemoveAttackSequence(attackSequence);
-            Mod.Log.Debug?.Write("  -- removed attack sequence");
+            Mod.Log.Debug?.Log("  -- removed attack sequence");
         }
 
         public static float[] CreateDamageClustersWithExtraAttacks(AbstractActor attacker, float totalDamage,
@@ -190,13 +190,13 @@ namespace CBTBehaviorsEnhanced.Helper
                     {
                         // Divide the damage into N hits, using the extra attacks + 1 as divisor
                         float averaged = (float)Math.Floor(totalDamage / (extraAttacks + 1));
-                        Mod.Log.Info?.Write($"Adding {extraAttacks + 1} clusters of {averaged} damage averaged from {totalDamage} damage.");
+                        Mod.Log.Info?.Log($"Adding {extraAttacks + 1} clusters of {averaged} damage averaged from {totalDamage} damage.");
                         damageClusters = Enumerable.Repeat(averaged, extraAttacks + 1).ToArray();
                     }
                     else
                     {
                         // Each extra attack adds a new strike
-                        Mod.Log.Info?.Write($"Adding {extraAttacks + 1} clusters of {totalDamage} damage.");
+                        Mod.Log.Info?.Log($"Adding {extraAttacks + 1} clusters of {totalDamage} damage.");
                         damageClusters = Enumerable.Repeat(totalDamage, extraAttacks + 1).ToArray();
                     }
                 }
@@ -221,7 +221,7 @@ namespace CBTBehaviorsEnhanced.Helper
             if (targetMech == null || targetMech.pilot == null ||
                 targetMech.pilot.StatCollection.GetValue<bool>(ModStats.HBS_Ignore_Pilot_Injuries)) return false;
 
-            Mod.Log.Info?.Write($"  Target: {target.DistinctId()} has injuries: {targetMech.pilot.Injuries} + new: {numInjuries} " +
+            Mod.Log.Info?.Log($"  Target: {target.DistinctId()} has injuries: {targetMech.pilot.Injuries} + new: {numInjuries} " +
                 $"vs. totalHeath: {targetMech.pilot.TotalHealth}");
 
             if (targetMech.pilot.Injuries + numInjuries >= targetMech.pilot.TotalHealth) return true;
@@ -236,7 +236,7 @@ namespace CBTBehaviorsEnhanced.Helper
             if (targetMech.IsOrWillBeProne || targetMech.IsBecomingProne) return false;
 
             float expectedStability = ExpectedInstability(instability, targetMech);
-            Mod.Log.Info?.Write($"  expectedStability: {expectedStability} vs. threshold: {targetMech.UnsteadyThreshold}");
+            Mod.Log.Info?.Log($"  expectedStability: {expectedStability} vs. threshold: {targetMech.UnsteadyThreshold}");
 
             if (expectedStability >= targetMech.MaxStability && (targetMech.IsUnsteady || attackWillUnsteady))
                 return true;
@@ -252,7 +252,7 @@ namespace CBTBehaviorsEnhanced.Helper
             if (targetMech.IsUnsteady) return false;
 
             float expectedStability = ExpectedInstability(instability, targetMech);
-            Mod.Log.Info?.Write($"  expectedStability: {expectedStability} vs. threshold: {targetMech.UnsteadyThreshold}");
+            Mod.Log.Info?.Log($"  expectedStability: {expectedStability} vs. threshold: {targetMech.UnsteadyThreshold}");
 
             if (expectedStability >= targetMech.UnsteadyThreshold)
                 return true;
@@ -263,11 +263,11 @@ namespace CBTBehaviorsEnhanced.Helper
         private static float ExpectedInstability(float instability, Mech targetMech)
         {
             float receivedInstabMulti = targetMech.StatCollection.GetValue<float>(ModStats.HBS_Received_Instability_Multi);
-            Mod.Log.Info?.Write($"Target {targetMech.DistinctId()} has ReceivedInstabilityMultiplier: {receivedInstabMulti} " +
+            Mod.Log.Info?.Log($"Target {targetMech.DistinctId()} has ReceivedInstabilityMultiplier: {receivedInstabMulti} " +
                 $"and EntrenchedMulti: {targetMech.EntrenchedMultiplier} with unsteady threshold: {targetMech.UnsteadyThreshold}");
 
             float instabilityDelta = instability * receivedInstabMulti * targetMech.EntrenchedMultiplier;
-            Mod.Log.Info?.Write($"  instability delta => {instabilityDelta} = attack: {instability} x receivedMulti: {receivedInstabMulti} x entrenchedMulti: {targetMech.EntrenchedMultiplier}");
+            Mod.Log.Info?.Log($"  instability delta => {instabilityDelta} = attack: {instability} x receivedMulti: {receivedInstabMulti} x entrenchedMulti: {targetMech.EntrenchedMultiplier}");
 
             float totalInstability = targetMech.CurrentStability + instabilityDelta;
 

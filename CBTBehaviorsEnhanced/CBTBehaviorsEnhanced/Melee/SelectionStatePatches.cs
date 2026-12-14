@@ -12,14 +12,14 @@ namespace CBTBehaviorsEnhanced.Melee
     {
         static void Postfix(SelectionStateJump __instance, ref float __result)
         {
-            Mod.Log.Trace?.Write("SSJ:PSFS - entered.");
+            Mod.Log.Trace?.Log("SSJ:PSFS - entered.");
 
             MeleeAttack selectedAttack = ModState.GetSelectedAttack(__instance.SelectedActor);
             if (__instance.SelectedActor is Mech selectedMech && selectedAttack != null && __instance.PotentialMeleeTarget != null)
             {
                 float newStability = selectedMech.CurrentStability + selectedAttack.AttackerInstability;
                 float minStability = selectedMech.GetMinStability(StabilityChangeSource.DFA, newStability);
-                Mod.Log.Debug?.Write($"Stability change for {CombatantUtils.Label(selectedMech)} => " +
+                Mod.Log.Debug?.Log($"Stability change for {CombatantUtils.Label(selectedMech)} => " +
                     $"current: {selectedMech.CurrentStability}  projectedNew: {selectedAttack.AttackerInstability}  " +
                     $"totalChange: {newStability}  afterDump: {minStability}");
                 __result = minStability;
@@ -33,7 +33,7 @@ namespace CBTBehaviorsEnhanced.Melee
     {
         static void Postfix(SelectionStateMove __instance, ref float __result)
         {
-            Mod.Log.Trace?.Write("SSM:PSFS - entered.");
+            Mod.Log.Trace?.Log("SSM:PSFS - entered.");
 
             MeleeAttack selectedAttack = ModState.GetSelectedAttack(__instance.SelectedActor);
             if (__instance.SelectedActor is Mech selectedMech && selectedAttack != null && __instance.PotentialMeleeTarget != null)
@@ -47,7 +47,7 @@ namespace CBTBehaviorsEnhanced.Melee
                     changeSource = StabilityChangeSource.RemainingStationary;
                 }
                 float minStability = selectedMech.GetMinStability(changeSource, newStability);
-                Mod.Log.Trace?.Write($"Stability change for {CombatantUtils.Label(selectedMech)} => " +
+                Mod.Log.Trace?.Log($"Stability change for {CombatantUtils.Label(selectedMech)} => " +
                     $"current: {selectedMech.CurrentStability}  projectedNew: {selectedAttack.AttackerInstability}  " +
                     $"totalChange: {newStability}  afterDump: {minStability}");
                 __result = minStability;
@@ -67,13 +67,13 @@ namespace CBTBehaviorsEnhanced.Melee
             if (__result != null && __result.Count > 0)
             {
                 Mech selectedMech = __instance.SelectedActor as Mech;
-                Mod.MeleeLog.Debug?.Write($" filtering targets of mech: {selectedMech.DistinctId()} for melee state");
+                Mod.MeleeLog.Debug?.Log($" filtering targets of mech: {selectedMech.DistinctId()} for melee state");
                 List<ICombatant> filteredList = new List<ICombatant>();
                 foreach (ICombatant target in __result)
                 {
                     if (target is AbstractActor targetActor)
                     {
-                        Mod.MeleeLog.Debug?.Write($"Finding selection melee state for actor: {__instance.SelectedActor.DistinctId()} " +
+                        Mod.MeleeLog.Debug?.Log($"Finding selection melee state for actor: {__instance.SelectedActor.DistinctId()} " +
                             $"at pos: {__instance.PreviewPos} vs. target: {targetActor.DistinctId()}");
                         MeleeState meleeState = new MeleeState(selectedMech, __instance.PreviewPos, targetActor);
 
@@ -81,18 +81,18 @@ namespace CBTBehaviorsEnhanced.Melee
                             meleeState.PhysicalWeapon.IsValid || meleeState.Punch.IsValid;
                         if (!hasValidAttack)
                         {
-                            Mod.MeleeLog.Debug?.Write($" -- No valid attack detected, removing target as melee candidate");
+                            Mod.MeleeLog.Debug?.Log($" -- No valid attack detected, removing target as melee candidate");
                         }
                         else
                         {
-                            Mod.MeleeLog.Debug?.Write($"  -- Valid attacks, keeping target as candidate for attacks =>  " +
+                            Mod.MeleeLog.Debug?.Log($"  -- Valid attacks, keeping target as candidate for attacks =>  " +
                                 $"charge: {meleeState.Charge.IsValid}  kick: {meleeState.Kick.IsValid}  punch: {meleeState.Punch.IsValid}  weapon: {meleeState.PhysicalWeapon.IsValid}");
                             filteredList.Add(targetActor);
                         }
                     }
                     else
                     {
-                        Mod.MeleeLog.Debug?.Write($" -- skipping non-actor target: {target.DistinctId()}");
+                        Mod.MeleeLog.Debug?.Log($" -- skipping non-actor target: {target.DistinctId()}");
                     }
                 }
 
